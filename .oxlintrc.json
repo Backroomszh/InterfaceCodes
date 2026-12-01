@@ -1,0 +1,71 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript"],
+    "categories": { "correctness": "error" },
+    "env": { "builtin": true },
+    "ignorePatterns": ["dist/**", "node_modules/**", "src/gadgets/libPolyfill/**"],
+    "options": { "reportUnusedDisableDirectives": "error" },
+    "rules": {
+        "no-undef": "error",
+        "no-use-before-define": "error",
+        "no-unmodified-loop-condition": "error",
+        "no-unreachable-loop": "error",
+        "array-callback-return": "error",
+        "no-constructor-return": "error",
+        "no-inner-declarations": ["error", "functions"],
+        "no-self-compare": "error",
+        "no-template-curly-in-string": "error",
+        "arrow-body-style": ["error", "as-needed"],
+        "block-scoped-var": "error",
+        "eqeqeq": ["error", "always", { "null": "ignore" }],
+        "no-empty": "error",
+        "no-empty-function": "error",
+        "prefer-const": "error"
+    },
+    "overrides": [
+        {
+            "files": ["scripts/**/*.ts"],
+            "env": { "node": true },
+            "rules": {
+                "no-undef": "off",
+                "typescript/array-type": ["error", { "default": "generic" }],
+                "typescript/ban-ts-comment": "error",
+                "typescript/consistent-generic-constructors": ["error", "type-annotation"],
+                "typescript/consistent-indexed-object-style": "error",
+                "typescript/consistent-type-assertions": "error",
+                "typescript/consistent-type-definitions": "error",
+                "typescript/consistent-type-imports": "error",
+                "typescript/default-param-last": "error"
+            }
+        },
+        {
+            "files": ["src/**/*.{js,ts}"],
+            "env": { "browser": true },
+            "globals": {
+                "$": "readonly",
+                "jQuery": "readonly",
+                "mediaWiki": "readonly",
+                "mw": "readonly",
+                "OO": "readonly",
+                "wgULS": "readonly",
+                "oouiDialog": "readonly",
+                "libCachedCode": "readonly",
+                "importArticles": "readonly",
+                "importScript": "readonly"
+            }
+        },
+        {
+            "files": ["src/**/*.ts"],
+            "rules": { "no-undef": "off" }
+        },
+        {
+            "files": ["src/**/*.js"],
+            "rules": {
+                "no-use-before-define": "warn",
+                "no-unused-vars": "warn",
+                "no-empty": "warn",
+                "no-empty-function": "warn"
+            }
+        }
+    ]
+}

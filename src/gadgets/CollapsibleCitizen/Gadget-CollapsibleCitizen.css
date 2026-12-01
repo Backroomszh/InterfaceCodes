@@ -1,6 +1,5 @@
 /* MediaWiki:Gadget-CollapsibleCitizen.css */
 
-
 /* ===== 折叠控制 ===== */
 .citizen-menu.citizen-collapsed .citizen-menu__content {
     display: none !important;
@@ -15,14 +14,14 @@
 }
 
 .citizen-menu__heading.citizen-heading-bound::after {
-    content: "";
+    content: '';
     position: absolute;
     right: 0.5em;
     top: 50%;
     width: 0.8em;
     height: 0.8em;
     transform: translateY(-50%);
-    background-image: url("https://battlecats.miraheze.org/w/load.php?modules=skins.citizen.icons&image=collapse&format=original&lang=en&skin=citizen");
+    background-image: url('https://battlecats.miraheze.org/w/load.php?modules=skins.citizen.icons&image=collapse&format=original&lang=en&skin=citizen');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -57,7 +56,9 @@
     background: color-mix(in srgb, var(--color-surface-1, #fff) 70%, transparent);
     backdrop-filter: blur(12px) saturate(160%);
     -webkit-backdrop-filter: blur(12px) saturate(160%);
-    transition: background 0.2s ease, border-color 0.2s ease;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
     box-sizing: border-box;
     flex: 0 0 auto;
 }
@@ -70,7 +71,7 @@
 
 /* ===== 底部留白 ===== */
 .citizen-collapsible-container::after {
-    content: "";
+    content: '';
     display: block;
     flex: 0 0 1.5em;
 }

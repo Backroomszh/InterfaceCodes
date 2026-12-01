@@ -8,7 +8,7 @@
  *     "用户名": [ "纯文本头衔", { "title": "头衔", "class": "自定义类名" } ]
  *   }
  */
-( function () {
+(function () {
     'use strict';
 
     var DATA_PAGE = 'MediaWiki:UserTitles.json';
@@ -23,106 +23,120 @@
      *   "头衔文字"
      *   { title: "头衔文字", class: "a b" }
      */
-    function normalize( list ) {
-        if ( !Array.isArray( list ) ) {
+    function normalize(list) {
+        if (!Array.isArray(list)) {
             return [];
         }
         var out = [];
-        list.forEach( function ( item ) {
+        list.forEach(function (item) {
             var title, extraClass;
 
-            if ( typeof item === 'string' ) {
+            if (typeof item === 'string') {
                 title = item;
-            } else if ( item && typeof item === 'object' ) {
+            } else if (item && typeof item === 'object') {
                 title = item.title;
                 extraClass = item['class']; // class 是保留字，用中括号
             }
 
-            if ( typeof title !== 'string' || !title.trim() ) {
+            if (typeof title !== 'string' || !title.trim()) {
                 return;
             }
 
-            var classes = String( extraClass || '' )
-                .split( /\s+/ )
-                .filter( function ( c ) {
-                    return c && SAFE_CLASS.test( c );
-                } );
+            var classes = String(extraClass || '')
+                .split(/\s+/)
+                .filter(function (c) {
+                    return c && SAFE_CLASS.test(c);
+                });
 
-            out.push( {
+            out.push({
                 title: title,
-                classes: classes
-            } );
-        } );
+                classes: classes,
+            });
+        });
         return out;
     }
 
-    function buildBadges( titles ) {
-        return titles.map( function ( t ) {
-            var cls = 'profile-user-group';
-            if ( t.classes.length ) {
-                cls += ' ' + t.classes.join( ' ' );
-            }
+    function buildBadges(titles) {
+        return titles
+            .map(function (t) {
+                var cls = 'profile-user-group';
+                if (t.classes.length) {
+                    cls += ' ' + t.classes.join(' ');
+                }
 
-            return '<span class="' + mw.html.escape( cls ) + '"' +
-                ' data-group="' + mw.html.escape( t.title ) + '">' +
-                mw.html.escape( t.title ) + '</span>';
-        } ).join( '' );
+                return (
+                    '<span class="' +
+                    mw.html.escape(cls) +
+                    '"' +
+                    ' data-group="' +
+                    mw.html.escape(t.title) +
+                    '">' +
+                    mw.html.escape(t.title) +
+                    '</span>'
+                );
+            })
+            .join('');
     }
 
     function addTitles() {
-        var $attrs = $( '.profile-header-attributes' );
-        if ( !$attrs.length ) {
+        var $attrs = $('.profile-header-attributes');
+        if (!$attrs.length) {
             return;
         }
-        if ( $attrs.data( 'usertitles-added' ) ) {
-            return;
-        }
-
-        var username = $attrs.find( 'h1' ).first().text().trim();
-        if ( !username ) {
+        if ($attrs.data('usertitles-added')) {
             return;
         }
 
-        var titles = normalize( userTitles[ username ] );
-        if ( !titles.length ) {
+        var username = $attrs.find('h1').first().text().trim();
+        if (!username) {
             return;
         }
 
-        var $lastGroup = $attrs.find( '.profile-user-group' ).last();
-        if ( $lastGroup.length ) {
-            $lastGroup.after( buildBadges( titles ) );
+        var titles = normalize(userTitles[username]);
+        if (!titles.length) {
+            return;
+        }
+
+        var $lastGroup = $attrs.find('.profile-user-group').last();
+        if ($lastGroup.length) {
+            $lastGroup.after(buildBadges(titles));
         } else {
-            $attrs.find( 'h1' ).first().after( ' ' + buildBadges( titles ) );
+            $attrs
+                .find('h1')
+                .first()
+                .after(' ' + buildBadges(titles));
         }
-        $attrs.data( 'usertitles-added', true );
+        $attrs.data('usertitles-added', true);
     }
 
     // 用户页是 AJAX 渲染的，钩子提前注册
-    mw.hook( 'wikipage.content' ).add( addTitles );
+    mw.hook('wikipage.content').add(addTitles);
 
-    $( function () {
-        new mw.Api().get( {
-            action: 'query',
-            titles: DATA_PAGE,
-            prop: 'revisions',
-            rvprop: 'content',
-            formatversion: 2
-        } ).done( function ( data ) {
-            var page = data.query.pages[ 0 ];
-            if ( !page || !page.revisions ) {
-                console.warn( 'UserTitles: 数据页面不存在 →', DATA_PAGE );
-                return;
-            }
-            try {
-                userTitles = JSON.parse( page.revisions[ 0 ].content );
-            } catch ( e ) {
-                console.error( 'UserTitles: JSON 解析失败', e );
-                return;
-            }
-            addTitles();
-        } ).fail( function ( err ) {
-            console.error( 'UserTitles: API 请求失败', err );
-        } );
-    } );
-
-} )();
+    $(function () {
+        new mw.Api()
+            .get({
+                action: 'query',
+                titles: DATA_PAGE,
+                prop: 'revisions',
+                rvprop: 'content',
+                formatversion: 2,
+            })
+            .done(function (data) {
+                var page = data.query.pages[0];
+                if (!page || !page.revisions) {
+                    console.warn('UserTitles: 数据页面不存在 →', DATA_PAGE);
+                    return;
+                }
+                try {
+                    userTitles = JSON.parse(page.revisions[0].content);
+                } catch (e) {
+                    console.error('UserTitles: JSON 解析失败', e);
+                    return;
+                }
+                addTitles();
+            })
+            .fail(function (err) {
+                console.error('UserTitles: API 请求失败', err);
+            });
+    });
+})();

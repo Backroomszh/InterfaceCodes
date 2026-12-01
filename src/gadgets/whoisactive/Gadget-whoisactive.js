@@ -69,7 +69,6 @@ $(function () {
         }
         const iconPath =
             'https://static.miraheze.org/backroomszhwiki/1/1d/UserContributions-ltr.svg';
-        /* eslint-disable quotes */
         const marker =
             "<span class='mw-whoisactivegadget-span mw-whoisactivegadget-" +
             timespan +

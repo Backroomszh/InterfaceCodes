@@ -13,10 +13,14 @@
     'use strict';
 
     // 1. 未登录用户直接退出，不初始化聊天组件
-    if (!mw.config.get('wgUserName')) return;
+    if (!mw.config.get('wgUserName')) {
+        return;
+    }
 
     // 2. 防止同一页面重复注入
-    if (window.__mwchatFloatLoaded) return;
+    if (window.__mwchatFloatLoaded) {
+        return;
+    }
     window.__mwchatFloatLoaded = true;
 
     /* ============================ 配置 ============================ */
@@ -36,11 +40,11 @@
         AVATAR_EXTS: ['png', 'gif', 'jpg', 'jpeg'], // 与 UserProfileV2 的查找顺序一致
         AVATAR_DEFAULT_URL: 'https://static.wikitide.net/backroomszhwiki/upv2avatars/default.png',
         AVATAR_BATCH: 50,
-        AVATAR_RETRY_MS: 60 * 1000,           // 用户 ID 查询失败后的重试间隔
-        AVATAR_IMG_RETRY_MS: 30 * 1000,       // 图片加载失败后的基础退避
+        AVATAR_RETRY_MS: 60 * 1000, // 用户 ID 查询失败后的重试间隔
+        AVATAR_IMG_RETRY_MS: 30 * 1000, // 图片加载失败后的基础退避
         AVATAR_URL_LOOKUP_TTL_MS: 6 * 60 * 60 * 1000, // 头像文件名的缓存时间
-        AVATAR_REFRESH_MS: 10 * 60 * 1000,    // 每 10 分钟换一次缓存戳，拾取换头像
-        AVATAR_POOL_MAX: 20,                  // 每个用户名最多复用多少个头像节点
+        AVATAR_REFRESH_MS: 10 * 60 * 1000, // 每 10 分钟换一次缓存戳，拾取换头像
+        AVATAR_POOL_MAX: 20, // 每个用户名最多复用多少个头像节点
 
         // 本地存储前缀（mw.storage）
         STORAGE_ROOT: 'mwchat.',
@@ -58,12 +62,12 @@
         LOAD_MORE_STEP: 100,
 
         // 自动归档：旧消息移动到独立归档页，绝不直接丢弃
-        ARCHIVE_ENABLED: true,         // 改为 false 可关闭自动归档（仍可加载已有归档）
-        ARCHIVE_TRIM_LIVE: true,       // true=复制后从实时页移走；false=只备份、不移动
+        ARCHIVE_ENABLED: true, // 改为 false 可关闭自动归档（仍可加载已有归档）
+        ARCHIVE_TRIM_LIVE: true, // true=复制后从实时页移走；false=只备份、不移动
         ARCHIVE_PAGE_PREFIX: 'Storage:Chat/Archive/',
-        ARCHIVE_THRESHOLD: 400,        // 实时页超过 400 条才触发
-        ARCHIVE_KEEP_LIVE: 200,        // 实时页至少保留 200 条
-        ARCHIVE_BATCH: 200,            // 每次最多移动 200 条
+        ARCHIVE_THRESHOLD: 400, // 实时页超过 400 条才触发
+        ARCHIVE_KEEP_LIVE: 200, // 实时页至少保留 200 条
+        ARCHIVE_BATCH: 200, // 每次最多移动 200 条
         ARCHIVE_COOLDOWN_MS: 5 * 60 * 1000,
         ARCHIVE_INDEX_TTL_MS: 60 * 1000,
 
@@ -73,19 +77,19 @@
 
         // 等级（与站内 userlevel v6 完全一致）
         LEVEL_RETRY_MS: 5 * 60 * 1000,
-        LEVEL_MAX_USERS_PER_ROUND: 8,           // 每轮最多精算多少名“他人”
-        LEVEL_STATS_TTL_MS: 10 * 60 * 1000,     // 本地等级结果缓存（与 Gadget 一致）
-        LEVEL_METRICS_TTL_MS: 60 * 60 * 1000,   // 贡献统计缓存
+        LEVEL_MAX_USERS_PER_ROUND: 8, // 每轮最多精算多少名“他人”
+        LEVEL_STATS_TTL_MS: 10 * 60 * 1000, // 本地等级结果缓存（与 Gadget 一致）
+        LEVEL_METRICS_TTL_MS: 60 * 60 * 1000, // 贡献统计缓存
         LEVEL_CREATOR_TTL_MS: 24 * 60 * 60 * 1000,
         LEVEL_PUBLISHED_TTL_MS: 7 * 24 * 60 * 60 * 1000,
-        LEVEL_MAX_REQUESTS: 60,                 // usercontribs / logevents 分页上限
+        LEVEL_MAX_REQUESTS: 60, // usercontribs / logevents 分页上限
         LEVEL_SNAPSHOT_TITLE: 'Storage:Userlevel',
         LEVEL_SNAPSHOT_BUCKETS: 256,
         LEVEL_COMMENT_NS_FALLBACK: 844,
         LEVEL_RANKING_TITLE: 'Storage:GlobalRanking',
         LEVEL_RANKING_MARKER: 'SNAPSHOT',
         LEVEL_RANKING_VERSION: 3,
-        LEVEL_WEIGHTS: { comment: 0.15, login: 0.10, create: 0.40, edit: 0.35 },
+        LEVEL_WEIGHTS: { comment: 0.15, login: 0.1, create: 0.4, edit: 0.35 },
         LEVEL_REF: { comment: 100, login: 180, create: 30, edit: 1000 },
         LEVEL_BASE_SCORE_MAX: 10000,
         LEVEL_THRESHOLD: 15,
@@ -106,7 +110,7 @@
         PANEL_MIN_W: 320,
         PANEL_MIN_H: 380,
         PANEL_MAX_W: 720,
-        PANEL_MAX_H: 800
+        PANEL_MAX_H: 800,
     };
 
     const KEY_AVATARS = CONFIG.STORAGE_ROOT + 'avatars.v2';
@@ -114,15 +118,21 @@
     const KEY_ARCHIVE = CONFIG.STORAGE_ROOT + 'lastArchive.v1';
     // v6：与站内 userlevel v6 对齐的完整统计结果。
     // 旧版按“快照 + 评论数×2”算出的 v3 值会把高等级算成 Lv4，直接丢弃。
-    const KEY_LEVEL = function (name) { return CONFIG.STORAGE_ROOT + 'level.v7.' + name; };
-    const KEY_LEVEL_METRICS = function (name) { return CONFIG.STORAGE_ROOT + 'level.v7.metrics.' + name; };
+    const KEY_LEVEL = function (name) {
+        return CONFIG.STORAGE_ROOT + 'level.v7.' + name;
+    };
+    const KEY_LEVEL_METRICS = function (name) {
+        return CONFIG.STORAGE_ROOT + 'level.v7.metrics.' + name;
+    };
     const KEY_LEVEL_CREATORS = CONFIG.STORAGE_ROOT + 'level.v7.creators';
     const KEY_LEVEL_RANKING = CONFIG.STORAGE_ROOT + 'level.v7.ranking';
 
     /* ============================ 状态 ============================ */
     let API = null;
     function getApi() {
-        if (!API) API = new mw.Api();
+        if (!API) {
+            API = new mw.Api();
+        }
         return API;
     }
 
@@ -130,10 +140,10 @@
         me: null,
         isAdmin: false,
         blacklisted: false,
-        lockedOut: false,       // 运行中被判定为黑名单后，彻底卸载
+        lockedOut: false, // 运行中被判定为黑名单后，彻底卸载
         open: false,
-        loaded: false,          // 是否至少成功读取过一次
-        initialized: false,     // 是否已经完成首屏基线（用于决定是否弹 @ 提醒）
+        loaded: false, // 是否至少成功读取过一次
+        initialized: false, // 是否已经完成首屏基线（用于决定是否弹 @ 提醒）
         content: '',
         revid: undefined,
         messages: [],
@@ -156,23 +166,23 @@
         archivedKeys: new Set(),
         pending: new Map(),
         userSet: new Set(),
-        levels: Object.create(null),       // 用户名 -> 数字等级（仅成功值）
-        levelStats: Object.create(null),   // 用户名 -> 完整 v6 统计
-        levelMetrics: new Map(),           // 用户名 -> { ts, data } 贡献统计
-        levelFailedAt: Object.create(null),// 用户名 -> 失败时间戳
+        levels: Object.create(null), // 用户名 -> 数字等级（仅成功值）
+        levelStats: Object.create(null), // 用户名 -> 完整 v6 统计
+        levelMetrics: new Map(), // 用户名 -> { ts, data } 贡献统计
+        levelFailedAt: Object.create(null), // 用户名 -> 失败时间戳
         levelPending: new Set(),
-        levelFresh: new Set(),             // 本次会话已得到可用等级的用户
-        avatarIds: Object.create(null),    // 用户名 -> ID | null
+        levelFresh: new Set(), // 本次会话已得到可用等级的用户
+        avatarIds: Object.create(null), // 用户名 -> ID | null
         avatarPending: new Set(),
-        avatarFailedAt: Object.create(null),   // 用户 ID 查询失败时间
+        avatarFailedAt: Object.create(null), // 用户 ID 查询失败时间
         avatarImgFailedAt: Object.create(null), // 图片加载失败时间
         avatarImgFailCount: Object.create(null),
-        avatarOkUrl: Object.create(null),      // 用户名 -> 头像文件路径（不含缓存戳）
-        avatarUrlTs: Object.create(null),      // 用户名 -> 文件名查询时间
+        avatarOkUrl: Object.create(null), // 用户名 -> 头像文件路径（不含缓存戳）
+        avatarUrlTs: Object.create(null), // 用户名 -> 文件名查询时间
         avatarUrlPending: new Set(),
         avatarUrlFailedAt: Object.create(null),
-        avatarBust: String(Date.now()),        // 本页的缓存戳，定期更换以拾取换头像
-        avatarPool: new Map(),                 // 用户名 -> 可复用的头像节点
+        avatarBust: String(Date.now()), // 本页的缓存戳，定期更换以拾取换头像
+        avatarPool: new Map(), // 用户名 -> 可复用的头像节点
         notified: new Set(),
         writeTimes: [],
         polling: false,
@@ -184,13 +194,15 @@
         noticeStack: null,
         noticeCards: [],
         composer: null, // { type: 'tweet', page } | { type: 'reply', target }
-        mention: { open: false, items: [], index: -1, start: -1, end: -1 }
+        mention: { open: false, items: [], index: -1, start: -1, end: -1 },
     };
 
     let els = {};
 
     /* ============================ 小工具 ============================ */
-    function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+    function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+    }
 
     function nowTime() {
         const d = new Date();
@@ -198,7 +210,9 @@
     }
 
     function sleep(ms) {
-        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+        return new Promise(function (resolve) {
+            setTimeout(resolve, ms);
+        });
     }
 
     // 统一生成编辑摘要，保证每个写操作都带 AbuseFilter 要求的 mwlfg: 前缀
@@ -215,7 +229,9 @@
         try {
             const bytes = new TextEncoder().encode(String(str));
             let bin = '';
-            bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+            bytes.forEach(function (b) {
+                bin += String.fromCharCode(b);
+            });
             return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         } catch (e) {
             return '';
@@ -225,10 +241,14 @@
     function b64urlDecode(str) {
         try {
             let s = String(str).replace(/-/g, '+').replace(/_/g, '/');
-            while (s.length % 4) s += '=';
+            while (s.length % 4) {
+                s += '=';
+            }
             const bin = atob(s);
             const bytes = new Uint8Array(bin.length);
-            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
             return new TextDecoder().decode(bytes);
         } catch (e) {
             return '';
@@ -248,17 +268,28 @@
     }
 
     function isTweetPage() {
-        return mw.config.get('wgNamespaceNumber') === 0 &&
-            mw.config.get('wgIsArticle') === true;
+        return mw.config.get('wgNamespaceNumber') === 0 && mw.config.get('wgIsArticle') === true;
     }
 
     function describeError(e) {
-        if (!e) return '未知错误';
-        if (typeof e === 'string') return e;
-        if (e.info) return e.info;
-        if (e.error) return e.error;
-        if (e.code) return e.code;
-        if (e.message) return e.message;
+        if (!e) {
+            return '未知错误';
+        }
+        if (typeof e === 'string') {
+            return e;
+        }
+        if (e.info) {
+            return e.info;
+        }
+        if (e.error) {
+            return e.error;
+        }
+        if (e.code) {
+            return e.code;
+        }
+        if (e.message) {
+            return e.message;
+        }
         return '未知错误';
     }
 
@@ -281,12 +312,18 @@
     // 64 位左右的内容指纹，用作归档页标题；同一批文本永远得到同一标题
     function hash64(str) {
         const s = String(str);
-        return hash32(s).toString(16).padStart(8, '0') +
-            hash32('\u0001' + s + '\u0002').toString(16).padStart(8, '0');
+        return (
+            hash32(s).toString(16).padStart(8, '0') +
+            hash32('\u0001' + s + '\u0002')
+                .toString(16)
+                .padStart(8, '0')
+        );
     }
 
     function guardWrite() {
-        if (state.blacklisted || state.lockedOut) throw new Error('blacklisted');
+        if (state.blacklisted || state.lockedOut) {
+            throw new Error('blacklisted');
+        }
     }
 
     // 60 秒滑动窗口写预算
@@ -321,7 +358,9 @@
     }
 
     async function drainChatWriteQueue() {
-        if (chatWriteRunning) return;
+        if (chatWriteRunning) {
+            return;
+        }
         chatWriteRunning = true;
         try {
             while (chatWriteQueue.length) {
@@ -331,11 +370,15 @@
                 } catch (e) {
                     item.reject(e);
                 }
-                if (chatWriteQueue.length) await sleep(120);
+                if (chatWriteQueue.length) {
+                    await sleep(120);
+                }
             }
         } finally {
             chatWriteRunning = false;
-            if (chatWriteQueue.length) drainChatWriteQueue();
+            if (chatWriteQueue.length) {
+                drainChatWriteQueue();
+            }
         }
     }
 
@@ -348,7 +391,9 @@
                 return await task();
             } catch (e) {
                 lastError = e;
-                if (!isEditConflict(e) || i === max - 1) throw e;
+                if (!isEditConflict(e) || i === max - 1) {
+                    throw e;
+                }
                 setStatus((label || '编辑冲突') + '，正在自动重试…', false);
                 await sleep(220 + Math.random() * 180 + i * 320);
             }
@@ -364,36 +409,53 @@
     // 页面缺失视作空名单；读取失败由调用方 fail-closed 处理。
     async function readMemberListStrict() {
         const data = await getApi().get({
-            action: 'query', formatversion: 2,
-            prop: 'revisions', rvprop: 'content', rvslots: 'main',
+            action: 'query',
+            formatversion: 2,
+            prop: 'revisions',
+            rvprop: 'content',
+            rvslots: 'main',
             titles: CONFIG.MEMBER_LIST_PAGE,
-            maxage: 0, smaxage: 0
+            maxage: 0,
+            smaxage: 0,
         });
         const p = data.query && data.query.pages && data.query.pages[0];
-        if (!p || p.missing) return '';
+        if (!p || p.missing) {
+            return '';
+        }
         const rev = p.revisions && p.revisions[0];
         const raw = rev && rev.slots && rev.slots.main && rev.slots.main.content;
         return String(raw == null ? '' : raw);
     }
 
     function isMemberInContent(content, name) {
-        const target = String(name || '').replace(/_/g, ' ').trim().toLowerCase();
-        if (!target) return false;
-        return String(content || '').split(/\r?\n/).some(function (line) {
-            const n = line.replace(/^\s*[*#]+\s*/, '').trim();
-            if (!n) return false;
-            const m = n.match(/^\[\[:?\s*User\s*:\s*([^|\]]+?)\s*(?:\|[^\]]*)?\]\]$/i);
-            if (m) {
-                return m[1].replace(/_/g, ' ').trim().toLowerCase() === target;
-            }
-            return n.toLowerCase() === target;
-        });
+        const target = String(name || '')
+            .replace(/_/g, ' ')
+            .trim()
+            .toLowerCase();
+        if (!target) {
+            return false;
+        }
+        return String(content || '')
+            .split(/\r?\n/)
+            .some(function (line) {
+                const n = line.replace(/^\s*[*#]+\s*/, '').trim();
+                if (!n) {
+                    return false;
+                }
+                const m = n.match(/^\[\[:?\s*User\s*:\s*([^|\]]+?)\s*(?:\|[^\]]*)?\]\]$/i);
+                if (m) {
+                    return m[1].replace(/_/g, ' ').trim().toLowerCase() === target;
+                }
+                return n.toLowerCase() === target;
+            });
     }
 
     // 严格校验：不在名单或无法验证（网络/页面异常）一律返回 false。
     // 这是启动聊天室前的强制检查，失败就完全不挂载。
     async function enforceMembership() {
-        if (!state.me) return false;
+        if (!state.me) {
+            return false;
+        }
         try {
             let content;
             try {
@@ -413,18 +475,28 @@
     // maxage/smaxage 置 0，尽量避免拿到缓存的旧名单。
     async function readBlacklistStrict() {
         const data = await getApi().get({
-            action: 'query', formatversion: 2,
-            prop: 'revisions', rvprop: 'content', rvslots: 'main',
+            action: 'query',
+            formatversion: 2,
+            prop: 'revisions',
+            rvprop: 'content',
+            rvslots: 'main',
             titles: CONFIG.BLACKLIST_PAGE,
-            maxage: 0, smaxage: 0
+            maxage: 0,
+            smaxage: 0,
         });
         const p = data.query && data.query.pages && data.query.pages[0];
-        if (!p || p.missing) return [];
+        if (!p || p.missing) {
+            return [];
+        }
 
         const rev = p.revisions && p.revisions[0];
         const raw = rev && rev.slots && rev.slots.main && rev.slots.main.content;
-        const trimmed = String(raw == null ? '' : raw).replace(/^﻿/, '').trim();
-        if (!trimmed) return [];
+        const trimmed = String(raw == null ? '' : raw)
+            .replace(/^﻿/, '')
+            .trim();
+        if (!trimmed) {
+            return [];
+        }
 
         let list;
         try {
@@ -432,15 +504,23 @@
         } catch (e) {
             throw new Error('blacklist-invalid');
         }
-        if (!Array.isArray(list)) throw new Error('blacklist-invalid');
-        return list.filter(function (x) { return typeof x === 'string'; });
+        if (!Array.isArray(list)) {
+            throw new Error('blacklist-invalid');
+        }
+        return list.filter(function (x) {
+            return typeof x === 'string';
+        });
     }
 
     // 严格校验：被拉黑或无法验证（网络/JSON 错误）都返回 false。
     // 这是所有写入与打开面板前的强制检查。
     async function enforceBlacklist() {
-        if (!state.me) return true; // 匿名无用户名，不可能命中名单
-        if (state.blacklisted || state.lockedOut) return false;
+        if (!state.me) {
+            return true;
+        } // 匿名无用户名，不可能命中名单
+        if (state.blacklisted || state.lockedOut) {
+            return false;
+        }
         try {
             let list;
             try {
@@ -462,12 +542,16 @@
 
     // 定时复查：只用于“运行中被拉黑”的场景，失败不锁死（写入前仍会强制复查）
     async function recheckBlacklist() {
-        if (!state.me || state.blacklisted || state.lockedOut || state.blacklistChecking) return;
+        if (!state.me || state.blacklisted || state.lockedOut || state.blacklistChecking) {
+            return;
+        }
         state.blacklistChecking = true;
         try {
             const list = await readBlacklistStrict();
             state.lastBlacklistCheck = Date.now();
-            if (list.indexOf(state.me) !== -1) lockOut();
+            if (list.indexOf(state.me) !== -1) {
+                lockOut();
+            }
         } catch (e) {
             // 网络抖动时保持现状，下一次再查
         } finally {
@@ -477,7 +561,9 @@
 
     // 运行中被判定黑名单：停掉轮询、移除全部聊天 DOM，不留任何交互入口
     function lockOut() {
-        if (state.lockedOut) return;
+        if (state.lockedOut) {
+            return;
+        }
         state.blacklisted = true;
         state.lockedOut = true;
         tearDown();
@@ -510,41 +596,63 @@
 
     async function readBlacklistPage() {
         const data = await getApi().get({
-            action: 'query', formatversion: 2,
-            prop: 'revisions', rvprop: 'content|ids', rvslots: 'main',
-            titles: CONFIG.BLACKLIST_PAGE
+            action: 'query',
+            formatversion: 2,
+            prop: 'revisions',
+            rvprop: 'content|ids',
+            rvslots: 'main',
+            titles: CONFIG.BLACKLIST_PAGE,
         });
         const page = data.query && data.query.pages && data.query.pages[0];
-        if (!page || page.missing) return { list: [], revid: null };
+        if (!page || page.missing) {
+            return { list: [], revid: null };
+        }
         const rev = page.revisions && page.revisions[0];
         const text = (rev && rev.slots && rev.slots.main && rev.slots.main.content) || '[]';
         let list = [];
         try {
             const parsed = JSON.parse(String(text).replace(/^﻿/, ''));
             if (Array.isArray(parsed)) {
-                list = parsed.filter(function (x) { return typeof x === 'string'; });
+                list = parsed.filter(function (x) {
+                    return typeof x === 'string';
+                });
             }
-        } catch (e) { list = []; }
+        } catch (e) {
+            list = [];
+        }
         return { list: list, revid: rev ? rev.revid : null };
     }
 
     async function blacklistUser(username) {
-        if (!state.isAdmin) return;
-        if (!isLoggedIn()) return;
-        if (!confirm('将 ' + username + ' 加入聊天黑名单？')) return;
+        if (!state.isAdmin) {
+            return;
+        }
+        if (!isLoggedIn()) {
+            return;
+        }
+        if (!confirm('将 ' + username + ' 加入聊天黑名单？')) {
+            return;
+        }
         const api = getApi();
         for (let attempt = 0; attempt < 3; attempt++) {
             const page = await readBlacklistPage();
             const list = page.list || [];
-            if (list.indexOf(username) !== -1) return;
+            if (list.indexOf(username) !== -1) {
+                return;
+            }
             list.push(username);
             const params = {
-                action: 'edit', title: CONFIG.BLACKLIST_PAGE,
+                action: 'edit',
+                title: CONFIG.BLACKLIST_PAGE,
                 text: JSON.stringify(list, null, 2),
                 summary: editSummary('更新聊天黑名单'),
-                formatversion: 2, assert: 'user', watchlist: 'nochange'
+                formatversion: 2,
+                assert: 'user',
+                watchlist: 'nochange',
             };
-            if (page.revid) params.baserevid = page.revid;
+            if (page.revid) {
+                params.baserevid = page.revid;
+            }
             try {
                 await waitWriteBudget();
                 if (!(await enforceBlacklist())) {
@@ -555,7 +663,9 @@
                 setStatus('已将 ' + username + ' 加入聊天黑名单', false);
                 return;
             } catch (e) {
-                if (isEditConflict(e) && attempt < 2) continue;
+                if (isEditConflict(e) && attempt < 2) {
+                    continue;
+                }
                 throw e;
             }
         }
@@ -565,13 +675,19 @@
     function loadAvatarCache() {
         try {
             const raw = mw.storage.get(KEY_AVATARS);
-            if (!raw) return;
+            if (!raw) {
+                return;
+            }
             const o = JSON.parse(raw);
-            if (!o || !o.ids) return;
+            if (!o || !o.ids) {
+                return;
+            }
             Object.keys(o.ids).forEach(function (name) {
                 const id = o.ids[name];
                 // 只持久化真实 ID；null 是“查不到”的临时状态，不跨页面沿用
-                if (typeof id === 'number' && id > 0) state.avatarIds[name] = id;
+                if (typeof id === 'number' && id > 0) {
+                    state.avatarIds[name] = id;
+                }
             });
             if (o.urls) {
                 Object.keys(o.urls).forEach(function (name) {
@@ -580,7 +696,9 @@
                     }
                 });
             }
-        } catch (e) { /* 头像缓存失败不影响聊天 */ }
+        } catch (e) {
+            /* 头像缓存失败不影响聊天 */
+        }
     }
 
     function saveAvatarCache() {
@@ -588,20 +706,30 @@
             const ids = Object.create(null);
             Object.keys(state.avatarIds).forEach(function (name) {
                 const id = state.avatarIds[name];
-                if (typeof id === 'number' && id > 0) ids[name] = id;
+                if (typeof id === 'number' && id > 0) {
+                    ids[name] = id;
+                }
             });
             const urls = Object.create(null);
             Object.keys(state.avatarOkUrl).forEach(function (name) {
-                if (state.avatarOkUrl[name]) urls[name] = state.avatarOkUrl[name];
+                if (state.avatarOkUrl[name]) {
+                    urls[name] = state.avatarOkUrl[name];
+                }
             });
-            mw.storage.set(KEY_AVATARS,
-                JSON.stringify({ v: 2, ts: Date.now(), ids: ids, urls: urls }));
-        } catch (e) { /* 忽略配额/隐私模式错误 */ }
+            mw.storage.set(
+                KEY_AVATARS,
+                JSON.stringify({ v: 2, ts: Date.now(), ids: ids, urls: urls }),
+            );
+        } catch (e) {
+            /* 忽略配额/隐私模式错误 */
+        }
     }
 
     let avatarSaveTimer = null;
     function scheduleSaveAvatarCache() {
-        if (avatarSaveTimer) return;
+        if (avatarSaveTimer) {
+            return;
+        }
         avatarSaveTimer = setTimeout(function () {
             avatarSaveTimer = null;
             saveAvatarCache();
@@ -609,10 +737,17 @@
     }
 
     function normalizeAvatarUrl(raw) {
-        let url = String(raw || '').split('?')[0].split('#')[0];
-        if (!url) return '';
-        if (url.indexOf('//') === 0) url = 'https:' + url;
-        else if (url.charAt(0) === '/') url = location.protocol + url;
+        let url = String(raw || '')
+            .split('?')[0]
+            .split('#')[0];
+        if (!url) {
+            return '';
+        }
+        if (url.indexOf('//') === 0) {
+            url = 'https:' + url;
+        } else if (url.charAt(0) === '/') {
+            url = location.protocol + url;
+        }
         return url;
     }
 
@@ -620,10 +755,12 @@
     // （含正确的扩展名；默认头像是 default.png）。
     async function fetchProfileAvatarUrl(name) {
         const data = await getApi().get({
-            action: 'query', formatversion: 2,
+            action: 'query',
+            formatversion: 2,
             list: 'queryuserprofilev2',
             user_name: name,
-            maxage: 0, smaxage: 0
+            maxage: 0,
+            smaxage: 0,
         });
         const row = data.query && data.query[0];
         return normalizeAvatarUrl(row && row['profile-avatar']);
@@ -643,38 +780,53 @@
                     setTimeout(function () {
                         reject(new Error('avatar-url-timeout'));
                     }, 10000);
+                }),
+            ])
+                .then(function (url) {
+                    if (!url) {
+                        return;
+                    }
+                    const old = state.avatarOkUrl[name];
+                    state.avatarOkUrl[name] = url;
+                    state.avatarUrlTs[name] = Date.now();
+                    delete state.avatarUrlFailedAt[name];
+                    if (old !== url) {
+                        state.avatarPool.delete(name);
+                        delete state.avatarImgFailedAt[name];
+                        delete state.avatarImgFailCount[name];
+                        scheduleSaveAvatarCache();
+                        scheduleRender();
+                    }
                 })
-            ]).then(function (url) {
-                if (!url) return;
-                const old = state.avatarOkUrl[name];
-                state.avatarOkUrl[name] = url;
-                state.avatarUrlTs[name] = Date.now();
-                delete state.avatarUrlFailedAt[name];
-                if (old !== url) {
-                    state.avatarPool.delete(name);
-                    delete state.avatarImgFailedAt[name];
-                    delete state.avatarImgFailCount[name];
-                    scheduleSaveAvatarCache();
-                    scheduleRender();
-                }
-            }).catch(function () {
-                state.avatarUrlFailedAt[name] = Date.now();
-            }).finally(function () {
-                avatarUrlActive--;
-                state.avatarUrlPending.delete(name);
-                pumpAvatarUrlQueue();
-            });
+                .catch(function () {
+                    state.avatarUrlFailedAt[name] = Date.now();
+                })
+                .finally(function () {
+                    avatarUrlActive--;
+                    state.avatarUrlPending.delete(name);
+                    pumpAvatarUrlQueue();
+                });
         }
     }
 
     // 文件名缓存 6 小时；图片本身靠 avatarBust 每 10 分钟强制刷新。
     function ensureAvatarUrlFresh(name) {
-        if (!name || mw.util.isIPAddress(name)) return;
-        if (state.avatarUrlPending.has(name)) return;
+        if (!name || mw.util.isIPAddress(name)) {
+            return;
+        }
+        if (state.avatarUrlPending.has(name)) {
+            return;
+        }
         const ts = state.avatarUrlTs[name] || 0;
-        if (ts && Date.now() - ts < CONFIG.AVATAR_URL_LOOKUP_TTL_MS) return;
-        if (state.avatarUrlFailedAt[name] &&
-            Date.now() - state.avatarUrlFailedAt[name] < 60 * 1000) return;
+        if (ts && Date.now() - ts < CONFIG.AVATAR_URL_LOOKUP_TTL_MS) {
+            return;
+        }
+        if (
+            state.avatarUrlFailedAt[name] &&
+            Date.now() - state.avatarUrlFailedAt[name] < 60 * 1000
+        ) {
+            return;
+        }
 
         state.avatarUrlPending.add(name);
         avatarUrlQueue.push(name);
@@ -688,13 +840,17 @@
         if (ok) {
             paths.push(ok);
             // 默认头像不用再猜 avatar_<ID>.*
-            if (/\/default\.(png|gif|jpe?g)$/i.test(ok)) return paths;
+            if (/\/default\.(png|gif|jpe?g)$/i.test(ok)) {
+                return paths;
+            }
 
             const m = ok.match(/^(.*)\.(png|gif|jpe?g)$/i);
             if (m) {
                 CONFIG.AVATAR_EXTS.forEach(function (ext) {
                     const p = m[1] + '.' + ext;
-                    if (paths.indexOf(p) === -1) paths.push(p);
+                    if (paths.indexOf(p) === -1) {
+                        paths.push(p);
+                    }
                 });
             }
         }
@@ -702,10 +858,10 @@
         const id = state.avatarIds[name];
         if (id) {
             CONFIG.AVATAR_EXTS.forEach(function (ext) {
-                const p = CONFIG.AVATAR_URL_TPL
-                    .replace('{ID}', String(id))
-                    .replace('{EXT}', ext);
-                if (paths.indexOf(p) === -1) paths.push(p);
+                const p = CONFIG.AVATAR_URL_TPL.replace('{ID}', String(id)).replace('{EXT}', ext);
+                if (paths.indexOf(p) === -1) {
+                    paths.push(p);
+                }
             });
         }
 
@@ -719,15 +875,13 @@
     function avatarCandidates(name) {
         const bust = state.avatarBust || String(Date.now());
         return avatarPathCandidates(name).map(function (p) {
-            return p + (p.indexOf('?') === -1 ? '?' : '&') +
-                'r=' + encodeURIComponent(bust);
+            return p + (p.indexOf('?') === -1 ? '?' : '&') + 'r=' + encodeURIComponent(bust);
         });
     }
 
     function avatarImgRetryDelay(name) {
         const n = state.avatarImgFailCount[name] || 0;
-        return Math.min(10 * 60 * 1000,
-            CONFIG.AVATAR_IMG_RETRY_MS * Math.pow(2, Math.min(n, 4)));
+        return Math.min(10 * 60 * 1000, CONFIG.AVATAR_IMG_RETRY_MS * Math.pow(2, Math.min(n, 4)));
     }
 
     function bindAvatarClick(el, name) {
@@ -740,16 +894,21 @@
         const api = getApi();
         const out = Object.create(null);
         const norm = function (s) {
-            return String(s || '').replace(/_/g, ' ').trim().toLowerCase();
+            return String(s || '')
+                .replace(/_/g, ' ')
+                .trim()
+                .toLowerCase();
         };
         for (let i = 0; i < usernames.length; i += CONFIG.AVATAR_BATCH) {
             const batch = usernames.slice(i, i + CONFIG.AVATAR_BATCH);
             let data;
             try {
                 data = await api.get({
-                    action: 'query', formatversion: 2,
-                    list: 'users', ususers: batch.join('|'),
-                    usprop: 'userid|centralids'
+                    action: 'query',
+                    formatversion: 2,
+                    list: 'users',
+                    ususers: batch.join('|'),
+                    usprop: 'userid|centralids',
                 });
             } catch (e) {
                 // 网络失败：不写 null，交给 ensureAvatars 稍后重试
@@ -758,7 +917,9 @@
             const users = (data.query && data.query.users) || [];
             const returned = Object.create(null);
             users.forEach(function (u) {
-                if (u && u.name) returned[norm(u.name)] = u;
+                if (u && u.name) {
+                    returned[norm(u.name)] = u;
+                }
             });
             batch.forEach(function (req) {
                 const u = returned[norm(req)];
@@ -781,38 +942,59 @@
         const todo = [];
         const seen = new Set();
         names.forEach(function (name) {
-            if (!name || seen.has(name)) return;
+            if (!name || seen.has(name)) {
+                return;
+            }
             seen.add(name);
-            if (Object.prototype.hasOwnProperty.call(state.avatarIds, name)) return;
-            if (state.avatarPending.has(name)) return;
-            if (state.avatarFailedAt[name] &&
-                Date.now() - state.avatarFailedAt[name] < CONFIG.AVATAR_RETRY_MS) return;
+            if (Object.prototype.hasOwnProperty.call(state.avatarIds, name)) {
+                return;
+            }
+            if (state.avatarPending.has(name)) {
+                return;
+            }
+            if (
+                state.avatarFailedAt[name] &&
+                Date.now() - state.avatarFailedAt[name] < CONFIG.AVATAR_RETRY_MS
+            ) {
+                return;
+            }
             todo.push(name);
         });
-        if (!todo.length) return;
+        if (!todo.length) {
+            return;
+        }
 
-        todo.forEach(function (n) { state.avatarPending.add(n); });
-        fetchAvatarIds(todo).then(function (map) {
-            todo.forEach(function (n) {
-                if (typeof map[n] === 'number') {
-                    state.avatarIds[n] = map[n];
-                    delete state.avatarFailedAt[n];
-                } else if (map[n] === null) {
-                    state.avatarIds[n] = null;
-                    delete state.avatarFailedAt[n];
-                } else {
-                    // 请求失败/未返回：不缓存 null，60 秒后再试
-                    state.avatarFailedAt[n] = Date.now();
-                }
-            });
-            saveAvatarCache();
-            scheduleRender();
-        }).catch(function () {
-            todo.forEach(function (n) { state.avatarFailedAt[n] = Date.now(); });
-            scheduleRender();
-        }).finally(function () {
-            todo.forEach(function (n) { state.avatarPending.delete(n); });
+        todo.forEach(function (n) {
+            state.avatarPending.add(n);
         });
+        fetchAvatarIds(todo)
+            .then(function (map) {
+                todo.forEach(function (n) {
+                    if (typeof map[n] === 'number') {
+                        state.avatarIds[n] = map[n];
+                        delete state.avatarFailedAt[n];
+                    } else if (map[n] === null) {
+                        state.avatarIds[n] = null;
+                        delete state.avatarFailedAt[n];
+                    } else {
+                        // 请求失败/未返回：不缓存 null，60 秒后再试
+                        state.avatarFailedAt[n] = Date.now();
+                    }
+                });
+                saveAvatarCache();
+                scheduleRender();
+            })
+            .catch(function () {
+                todo.forEach(function (n) {
+                    state.avatarFailedAt[n] = Date.now();
+                });
+                scheduleRender();
+            })
+            .finally(function () {
+                todo.forEach(function (n) {
+                    state.avatarPending.delete(n);
+                });
+            });
     }
 
     function buildInitialAvatar(name) {
@@ -829,7 +1011,9 @@
 
     function createAvatarElement(name) {
         const urls = avatarCandidates(name);
-        if (!urls.length) return buildInitialAvatar(name);
+        if (!urls.length) {
+            return buildInitialAvatar(name);
+        }
 
         // 刚失败过就先显示首字母，避免每条消息都重新撞一次网络
         const failedAt = state.avatarImgFailedAt[name];
@@ -857,7 +1041,9 @@
             img.dataset.failed = '1';
             const span = buildInitialAvatar(name);
             bindAvatarClick(span, name);
-            if (img.parentNode) img.parentNode.replaceChild(span, img);
+            if (img.parentNode) {
+                img.parentNode.replaceChild(span, img);
+            }
         };
 
         img.onload = function () {
@@ -873,12 +1059,16 @@
         };
 
         // 先挂好事件再设 src，避免缓存命中时错过 onload/onerror
-        if (urls.length) img.src = urls[idx];
+        if (urls.length) {
+            img.src = urls[idx];
+        }
         return img;
     }
 
     function replaceWithInitial(el, name) {
-        if (!el || !el.parentNode) return;
+        if (!el || !el.parentNode) {
+            return;
+        }
         const span = buildInitialAvatar(name);
         bindAvatarClick(span, name);
         el.parentNode.replaceChild(span, el);
@@ -887,18 +1077,24 @@
     // 把上一轮渲染出来的头像节点收回来，下一轮直接复用，
     // 这样发消息触发重绘时不会把已经加载好的图片重新请求一遍。
     function collectAvatarPool() {
-        if (!els.list) return;
+        if (!els.list) {
+            return;
+        }
         const nodes = els.list.querySelectorAll('.mwchat-avatar[data-user]');
         for (let i = 0; i < nodes.length; i++) {
             const el = nodes[i];
             const name = el.dataset.user;
-            if (!name) continue;
+            if (!name) {
+                continue;
+            }
             let pool = state.avatarPool.get(name);
             if (!pool) {
                 pool = [];
                 state.avatarPool.set(name, pool);
             }
-            if (pool.length < CONFIG.AVATAR_POOL_MAX) pool.push(el);
+            if (pool.length < CONFIG.AVATAR_POOL_MAX) {
+                pool.push(el);
+            }
         }
     }
 
@@ -945,8 +1141,14 @@
         const today = todayUTC();
         const yest = fmtDay(new Date(Date.now() - 86400000));
         let latest = null;
-        dates.forEach(function (d) { if (!latest || d > latest) latest = d; });
-        if (!latest || (latest !== today && latest !== yest)) return 0;
+        dates.forEach(function (d) {
+            if (!latest || d > latest) {
+                latest = d;
+            }
+        });
+        if (!latest || (latest !== today && latest !== yest)) {
+            return 0;
+        }
         let n = 0;
         let cur = latest;
         while (dates.has(cur)) {
@@ -968,16 +1170,29 @@
     }
 
     function levelToTier(level) {
-        if (level >= 30) return 5;
-        if (level >= 20) return 4;
-        if (level >= 10) return 3;
-        if (level >= 5) return 2;
-        if (level >= 2) return 1;
+        if (level >= 30) {
+            return 5;
+        }
+        if (level >= 20) {
+            return 4;
+        }
+        if (level >= 10) {
+            return 3;
+        }
+        if (level >= 5) {
+            return 2;
+        }
+        if (level >= 2) {
+            return 1;
+        }
         return 0;
     }
 
     function normUserName(s) {
-        return String(s || '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        return String(s || '')
+            .replace(/_/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
     }
 
     function usernameVariants(name) {
@@ -988,22 +1203,29 @@
     function storageNamespaceId() {
         try {
             const id = (mw.config.get('wgNamespaceIds') || {}).storage;
-            return (typeof id === 'number' && id >= 0) ? id : -1;
-        } catch (e) { return -1; }
+            return typeof id === 'number' && id >= 0 ? id : -1;
+        } catch (e) {
+            return -1;
+        }
     }
 
     function commentNamespaceId() {
         try {
             const ids = mw.config.get('wgNamespaceIds') || {};
-            if (typeof ids.comments === 'number') return ids.comments;
-            if (typeof ids.comment === 'number') return ids.comment;
-        } catch (e) { /* ignore */ }
+            if (typeof ids.comments === 'number') {
+                return ids.comments;
+            }
+            if (typeof ids.comment === 'number') {
+                return ids.comment;
+            }
+        } catch (e) {
+            /* ignore */
+        }
         return CONFIG.LEVEL_COMMENT_NS_FALLBACK;
     }
 
     function levelSnapshotTitle(name) {
-        const bucket = (hash32(name) % CONFIG.LEVEL_SNAPSHOT_BUCKETS)
-            .toString(16).padStart(2, '0');
+        const bucket = (hash32(name) % CONFIG.LEVEL_SNAPSHOT_BUCKETS).toString(16).padStart(2, '0');
         return CONFIG.LEVEL_SNAPSHOT_TITLE + '/' + bucket;
     }
 
@@ -1016,28 +1238,42 @@
 
         for (let i = 0; i < lines.length; i++) {
             const m = lines[i].match(/^==\s*(.+?)\s*==\s*$/);
-            if (m) { current = normUserName(m[1]); continue; }
-            if (current !== target) continue;
+            if (m) {
+                current = normUserName(m[1]);
+                continue;
+            }
+            if (current !== target) {
+                continue;
+            }
 
             const t = lines[i].trim();
-            if (!t) continue;
+            if (!t) {
+                continue;
+            }
             const p = t.split('\t');
-            if (p.length < 4) continue;
+            if (p.length < 4) {
+                continue;
+            }
 
             const rec = {
                 lastActive: p[0],
                 streak: parseInt(p[1], 10) || 0,
                 totalDays: parseInt(p[2], 10) || 0,
-                bitmap: parseInt(p[3], 16) || 0
+                bitmap: parseInt(p[3], 16) || 0,
             };
 
             if (p.length >= 12) {
                 const level = parseInt(p[9], 10);
                 const version = parseInt(p[11], 10) || 0;
                 let ts = String(p[10] || '');
-                if (/^\d+$/.test(ts)) ts = Number(ts);
-                else ts = Date.parse(ts);
-                if (ts && ts < 1e12) ts *= 1000;
+                if (/^\d+$/.test(ts)) {
+                    ts = Number(ts);
+                } else {
+                    ts = Date.parse(ts);
+                }
+                if (ts && ts < 1e12) {
+                    ts *= 1000;
+                }
 
                 if (version >= 6 && isFinite(level) && ts) {
                     rec.hasStats = true;
@@ -1057,23 +1293,27 @@
     }
 
     function readLevelFromSiteUi(name) {
-        if (!name) return null;
+        if (!name) {
+            return null;
+        }
         try {
             let el = null;
             if (state.me && normUserName(name) === normUserName(state.me)) {
                 el = document.querySelector(
-                    '.citizen-userInfo-usergroups .userlevel-usergroup .ul-badge'
+                    '.citizen-userInfo-usergroups .userlevel-usergroup .ul-badge',
                 );
             }
             if (!el && mw.config.get('wgNamespaceNumber') === 2) {
                 const pageName = String(mw.config.get('wgTitle') || '');
                 if (normUserName(pageName) === normUserName(name)) {
                     el = document.querySelector(
-                        '.profile-header-statistics .userlevel-stat .ul-badge'
+                        '.profile-header-statistics .userlevel-stat .ul-badge',
                     );
                 }
             }
-            if (!el) return null;
+            if (!el) {
+                return null;
+            }
             const n = parseInt(String(el.textContent || '').trim(), 10);
             return isNaN(n) ? null : Math.max(0, n);
         } catch (e) {
@@ -1084,9 +1324,13 @@
     function readJsonStorage(key, ttl) {
         try {
             const raw = mw.storage.get(key);
-            if (!raw) return null;
+            if (!raw) {
+                return null;
+            }
             const o = JSON.parse(raw);
-            if (!o || !o.ts || Date.now() - o.ts > ttl) return null;
+            if (!o || !o.ts || Date.now() - o.ts > ttl) {
+                return null;
+            }
             return o.data;
         } catch (e) {
             return null;
@@ -1096,7 +1340,9 @@
     function writeJsonStorage(key, data) {
         try {
             mw.storage.set(key, JSON.stringify({ ts: Date.now(), data: data }));
-        } catch (e) { /* ignore */ }
+        } catch (e) {
+            /* ignore */
+        }
     }
 
     function readSavedStats(name) {
@@ -1104,18 +1350,25 @@
     }
 
     function saveStats(name, stats) {
-        if (!stats || typeof stats.level !== 'number') return;
+        if (!stats || typeof stats.level !== 'number') {
+            return;
+        }
         writeJsonStorage(KEY_LEVEL(name), stats);
     }
 
     function saveLevel(name, level) {
-        if (typeof level !== 'number' || !isFinite(level)) return;
+        if (typeof level !== 'number' || !isFinite(level)) {
+            return;
+        }
         const old = readSavedStats(name);
-        saveStats(name, Object.assign({}, old || {}, {
-            level: Math.max(0, Math.floor(level)),
-            partial: false,
-            ts: Date.now()
-        }));
+        saveStats(
+            name,
+            Object.assign({}, old || {}, {
+                level: Math.max(0, Math.floor(level)),
+                partial: false,
+                ts: Date.now(),
+            }),
+        );
     }
 
     // 站内 Gadget-userLevel 自己写的 v6 统计缓存（若当前浏览器里有）
@@ -1124,8 +1377,7 @@
         let best = null;
         variants.forEach(function (v) {
             const data = readJsonStorage('userlevel.v6.stats2.' + v, CONFIG.LEVEL_STATS_TTL_MS);
-            if (data && typeof data.level === 'number' &&
-                (!best || data.level > best.level)) {
+            if (data && typeof data.level === 'number' && (!best || data.level > best.level)) {
                 best = data;
             }
         });
@@ -1134,14 +1386,20 @@
 
     function readUserlevelCache(name) {
         const local = readUserlevelStats(name);
-        if (local) return local.level;
+        if (local) {
+            return local.level;
+        }
         const saved = readSavedStats(name);
-        if (saved && typeof saved.level === 'number') return saved.level;
+        if (saved && typeof saved.level === 'number') {
+            return saved.level;
+        }
         return null;
     }
 
     function statsFromPublishedRecord(rec) {
-        if (!rec || !rec.hasStats || typeof rec.level !== 'number') return null;
+        if (!rec || !rec.hasStats || typeof rec.level !== 'number') {
+            return null;
+        }
         if (rec.statsTs && Date.now() - rec.statsTs > CONFIG.LEVEL_PUBLISHED_TTL_MS) {
             return null;
         }
@@ -1156,7 +1414,7 @@
             streak: rec.streak,
             partial: false,
             published: true,
-            ts: rec.statsTs
+            ts: rec.statsTs,
         };
     }
 
@@ -1167,11 +1425,16 @@
         names.forEach(function (name) {
             usernameVariants(name).forEach(function (v) {
                 const bucket = (hash32(v) % CONFIG.LEVEL_SNAPSHOT_BUCKETS)
-                    .toString(16).padStart(2, '0');
+                    .toString(16)
+                    .padStart(2, '0');
                 const title = CONFIG.LEVEL_SNAPSHOT_TITLE + '/' + bucket;
-                if (!byTitle.has(title)) byTitle.set(title, []);
+                if (!byTitle.has(title)) {
+                    byTitle.set(title, []);
+                }
                 const list = byTitle.get(title);
-                if (list.indexOf(name) === -1) list.push(name);
+                if (list.indexOf(name) === -1) {
+                    list.push(name);
+                }
             });
         });
 
@@ -1184,14 +1447,20 @@
             let data;
             try {
                 data = await api.get({
-                    action: 'query', formatversion: 2,
-                    prop: 'revisions', rvprop: 'content', rvslots: 'main',
-                    titles: chunk.join('|'), redirects: 1
+                    action: 'query',
+                    formatversion: 2,
+                    prop: 'revisions',
+                    rvprop: 'content',
+                    rvslots: 'main',
+                    titles: chunk.join('|'),
+                    redirects: 1,
                 });
             } catch (e) {
                 chunk.forEach(function (t) {
                     (byTitle.get(t) || []).forEach(function (u) {
-                        if (out[u] === undefined) out[u] = null;
+                        if (out[u] === undefined) {
+                            out[u] = null;
+                        }
                     });
                 });
                 continue;
@@ -1200,7 +1469,9 @@
             const pages = (data.query && data.query.pages) || [];
             const byPage = Object.create(null);
             pages.forEach(function (p) {
-                if (!p || !p.title) return;
+                if (!p || !p.title) {
+                    return;
+                }
                 const t = p.title.replace(/_/g, ' ');
                 byPage[t] = p;
                 byPage[t.toLowerCase()] = p;
@@ -1212,7 +1483,9 @@
                 const users = byTitle.get(title) || [];
                 if (!page || page.missing !== undefined) {
                     users.forEach(function (u) {
-                        if (out[u] === undefined) out[u] = null;
+                        if (out[u] === undefined) {
+                            out[u] = null;
+                        }
                     });
                     return;
                 }
@@ -1221,8 +1494,11 @@
                 text = text.replace(/<\/?pre>/gi, '');
                 users.forEach(function (u) {
                     const rec = findUserRecord(text, u);
-                    if (rec) out[u] = rec;
-                    else if (out[u] === undefined) out[u] = null;
+                    if (rec) {
+                        out[u] = rec;
+                    } else if (out[u] === undefined) {
+                        out[u] = null;
+                    }
                 });
             });
         }
@@ -1235,8 +1511,12 @@
             return cached.text;
         }
         const data = await getApi().get({
-            action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main',
-            titles: title, formatversion: 2
+            action: 'query',
+            prop: 'revisions',
+            rvprop: 'content',
+            rvslots: 'main',
+            titles: title,
+            formatversion: 2,
         });
         const page = data.query && data.query.pages && data.query.pages[0];
         let text = '';
@@ -1262,20 +1542,35 @@
         let cont = {};
 
         for (let guard = 0; guard < CONFIG.LEVEL_MAX_REQUESTS; guard++) {
-            const data = await api.get(Object.assign({
-                action: 'query', formatversion: 2, list: 'usercontribs',
-                ucuser: name, uclimit: 'max', ucdir: 'newer',
-                ucnamespace: ns, ucprop: 'timestamp'
-            }, cont));
+            const data = await api.get(
+                Object.assign(
+                    {
+                        action: 'query',
+                        formatversion: 2,
+                        list: 'usercontribs',
+                        ucuser: name,
+                        uclimit: 'max',
+                        ucdir: 'newer',
+                        ucnamespace: ns,
+                        ucprop: 'timestamp',
+                    },
+                    cont,
+                ),
+            );
 
             const list = (data.query && data.query.usercontribs) || [];
             count += list.length;
             for (let i = 0; i < list.length; i++) {
-                if (list[i].timestamp) dates.add(list[i].timestamp.slice(0, 10));
+                if (list[i].timestamp) {
+                    dates.add(list[i].timestamp.slice(0, 10));
+                }
             }
 
-            if (data.continue) cont = data.continue;
-            else return { count: count, dates: dates, truncated: false };
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                return { count: count, dates: dates, truncated: false };
+            }
         }
         return { count: count, dates: dates, truncated: true };
     }
@@ -1289,31 +1584,51 @@
         let cont = {};
 
         for (let guard = 0; guard < CONFIG.LEVEL_MAX_REQUESTS; guard++) {
-            const data = await api.get(Object.assign({
-                action: 'query', formatversion: 2, list: 'usercontribs',
-                ucuser: name, uclimit: 'max', ucdir: 'older',
-                ucstart: now.toISOString(), ucend: start.toISOString(),
-                ucprop: 'timestamp'
-            }, cont));
+            const data = await api.get(
+                Object.assign(
+                    {
+                        action: 'query',
+                        formatversion: 2,
+                        list: 'usercontribs',
+                        ucuser: name,
+                        uclimit: 'max',
+                        ucdir: 'older',
+                        ucstart: now.toISOString(),
+                        ucend: start.toISOString(),
+                        ucprop: 'timestamp',
+                    },
+                    cont,
+                ),
+            );
 
             const list = (data.query && data.query.usercontribs) || [];
             for (let i = 0; i < list.length; i++) {
-                if (list[i].timestamp) dates.add(list[i].timestamp.slice(0, 10));
+                if (list[i].timestamp) {
+                    dates.add(list[i].timestamp.slice(0, 10));
+                }
             }
 
-            if (data.continue) cont = data.continue;
-            else return { dates: dates, truncated: false };
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                return { dates: dates, truncated: false };
+            }
         }
         return { dates: dates, truncated: true };
     }
 
     async function fetchTotalEditCount(name) {
         const data = await getApi().get({
-            action: 'query', formatversion: 2, list: 'users',
-            ususers: name, usprop: 'editcount'
+            action: 'query',
+            formatversion: 2,
+            list: 'users',
+            ususers: name,
+            usprop: 'editcount',
         });
         const u = data.query && data.query.users && data.query.users[0];
-        if (!u || u.missing !== undefined) return 0;
+        if (!u || u.missing !== undefined) {
+            return 0;
+        }
         return parseInt(u.editcount, 10) || 0;
     }
 
@@ -1325,7 +1640,7 @@
             fetchNamespaceContribs(name, commentNs),
             fetchNamespaceContribs(name, storageNs),
             fetchRecentDates(name),
-            fetchTotalEditCount(name)
+            fetchTotalEditCount(name),
         ]);
 
         const comments = results[0];
@@ -1334,15 +1649,21 @@
         const total = results[3];
 
         const dates = new Set();
-        comments.dates.forEach(function (d) { dates.add(d); });
-        storage.dates.forEach(function (d) { dates.add(d); });
-        recent.dates.forEach(function (d) { dates.add(d); });
+        comments.dates.forEach(function (d) {
+            dates.add(d);
+        });
+        storage.dates.forEach(function (d) {
+            dates.add(d);
+        });
+        recent.dates.forEach(function (d) {
+            dates.add(d);
+        });
 
         return {
             dates: dates,
             editCount: Math.max(0, total - comments.count - storage.count),
             commentCount: comments.count,
-            truncated: !!(comments.truncated || storage.truncated || recent.truncated)
+            truncated: !!(comments.truncated || storage.truncated || recent.truncated),
         };
     }
 
@@ -1352,24 +1673,41 @@
         let cont = {};
 
         for (let guard = 0; guard < CONFIG.LEVEL_MAX_REQUESTS; guard++) {
-            const data = await api.get(Object.assign({
-                action: 'query', formatversion: 2, list: 'logevents',
-                letype: 'create', lenamespace: 0, leuser: name,
-                lelimit: 'max', leprop: 'title'
-            }, cont));
+            const data = await api.get(
+                Object.assign(
+                    {
+                        action: 'query',
+                        formatversion: 2,
+                        list: 'logevents',
+                        letype: 'create',
+                        lenamespace: 0,
+                        leuser: name,
+                        lelimit: 'max',
+                        leprop: 'title',
+                    },
+                    cont,
+                ),
+            );
             const list = (data.query && data.query.logevents) || [];
             list.forEach(function (le) {
-                if (le && le.title) titles.add(String(le.title).replace(/_/g, ' '));
+                if (le && le.title) {
+                    titles.add(String(le.title).replace(/_/g, ' '));
+                }
             });
-            if (data.continue) cont = data.continue;
-            else return { titles: titles, truncated: false };
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                return { titles: titles, truncated: false };
+            }
         }
         return { titles: titles, truncated: true };
     }
 
     async function getMetrics(name) {
         const mem = state.levelMetrics.get(name);
-        if (mem && Date.now() - mem.ts < CONFIG.LEVEL_METRICS_TTL_MS) return mem.data;
+        if (mem && Date.now() - mem.ts < CONFIG.LEVEL_METRICS_TTL_MS) {
+            return mem.data;
+        }
 
         const cached = readJsonStorage(KEY_LEVEL_METRICS(name), CONFIG.LEVEL_METRICS_TTL_MS);
         if (cached) {
@@ -1382,7 +1720,7 @@
         for (let i = 0; i < variants.length; i++) {
             const gm = readJsonStorage(
                 'userlevel.v6.metrics2.' + variants[i],
-                CONFIG.LEVEL_METRICS_TTL_MS
+                CONFIG.LEVEL_METRICS_TTL_MS,
             );
             if (gm && Array.isArray(gm.dates)) {
                 state.levelMetrics.set(name, { ts: Date.now(), data: gm });
@@ -1398,7 +1736,7 @@
             commentCount: contrib.commentCount,
             createCount: created.titles.size,
             dates: Array.from(contrib.dates).sort(),
-            truncated: !!(contrib.truncated || created.truncated)
+            truncated: !!(contrib.truncated || created.truncated),
         };
         state.levelMetrics.set(name, { ts: Date.now(), data: data });
         writeJsonStorage(KEY_LEVEL_METRICS(name), data);
@@ -1407,7 +1745,9 @@
 
     async function readRankingSnapshot() {
         const cached = readJsonStorage(KEY_LEVEL_RANKING, 30 * 60 * 1000);
-        if (cached) return cached;
+        if (cached) {
+            return cached;
+        }
 
         let text;
         try {
@@ -1415,12 +1755,17 @@
         } catch (e) {
             return null;
         }
-        if (!text) return null;
+        if (!text) {
+            return null;
+        }
 
         const re = new RegExp(
-            '<!--\\s*' + CONFIG.LEVEL_RANKING_MARKER + '_v' + CONFIG.LEVEL_RANKING_VERSION +
-            ':(\\d{4}-\\d{2}-\\d{2}T[^|]+)\\|([\\s\\S]+?)\\s*-->',
-            'g'
+            '<!--\\s*' +
+                CONFIG.LEVEL_RANKING_MARKER +
+                '_v' +
+                CONFIG.LEVEL_RANKING_VERSION +
+                ':(\\d{4}-\\d{2}-\\d{2}T[^|]+)\\|([\\s\\S]+?)\\s*-->',
+            'g',
         );
         let last = null;
         let m;
@@ -1430,10 +1775,12 @@
                 if (obj && Array.isArray(obj.rows)) {
                     last = {
                         ts: Math.floor(new Date(m[1]).getTime() / 1000),
-                        rows: obj.rows
+                        rows: obj.rows,
                     };
                 }
-            } catch (e) { /* ignore */ }
+            } catch (e) {
+                /* ignore */
+            }
         }
         writeJsonStorage(KEY_LEVEL_RANKING, last);
         return last;
@@ -1444,7 +1791,9 @@
         const wanted = new Set(pageIds);
         const missing = [];
         wanted.forEach(function (id) {
-            if (cached[id] === undefined) missing.push(id);
+            if (cached[id] === undefined) {
+                missing.push(id);
+            }
         });
 
         if (missing.length) {
@@ -1453,24 +1802,33 @@
                 const batch = missing.slice(i, i + 50);
                 try {
                     const data = await getApi().get({
-                        action: 'query', formatversion: 2,
+                        action: 'query',
+                        formatversion: 2,
                         pageids: batch.join('|'),
                         prop: 'revisions',
                         rvprop: 'user|timestamp',
                         rvslots: 'main',
                         rvlimit: 1,
-                        rvdir: 'newer'
+                        rvdir: 'newer',
                     });
                     const pages = (data.query && data.query.pages) || [];
                     pages.forEach(function (p) {
-                        if (!p || p.missing !== undefined) return;
+                        if (!p || p.missing !== undefined) {
+                            return;
+                        }
                         const rev = p.revisions && p.revisions[0];
-                        if (rev && rev.user) fetched[p.pageid] = rev.user;
+                        if (rev && rev.user) {
+                            fetched[p.pageid] = rev.user;
+                        }
                     });
-                } catch (e) { /* ignore this batch */ }
+                } catch (e) {
+                    /* ignore this batch */
+                }
             }
             missing.forEach(function (id) {
-                if (fetched[id] === undefined) fetched[id] = '';
+                if (fetched[id] === undefined) {
+                    fetched[id] = '';
+                }
             });
             Object.assign(cached, fetched);
             writeJsonStorage(KEY_LEVEL_CREATORS, cached);
@@ -1478,7 +1836,9 @@
 
         const out = {};
         wanted.forEach(function (id) {
-            if (cached[id] !== undefined) out[id] = cached[id];
+            if (cached[id] !== undefined) {
+                out[id] = cached[id];
+            }
         });
         return out;
     }
@@ -1490,25 +1850,41 @@
         }
 
         const voted = snapshot.rows.filter(function (r) {
-            return r && typeof r.pageId === 'number' &&
-                typeof r.score === 'number' && isFinite(r.score) &&
-                (r.count || 0) >= CONFIG.LEVEL_AVG_MIN_COUNT;
+            return (
+                r &&
+                typeof r.pageId === 'number' &&
+                typeof r.score === 'number' &&
+                isFinite(r.score) &&
+                (r.count || 0) >= CONFIG.LEVEL_AVG_MIN_COUNT
+            );
         });
-        if (!voted.length) return { bonus: 0, pages: 0, avg: null, failed: false };
+        if (!voted.length) {
+            return { bonus: 0, pages: 0, avg: null, failed: false };
+        }
 
         let sum = 0;
-        for (let i = 0; i < voted.length; i++) sum += voted[i].score;
+        for (let i = 0; i < voted.length; i++) {
+            sum += voted[i].score;
+        }
         const avg = sum / voted.length;
 
-        const creators = await getCreatorMap(voted.map(function (r) { return r.pageId; }));
+        const creators = await getCreatorMap(
+            voted.map(function (r) {
+                return r.pageId;
+            }),
+        );
         let bonus = 0;
         let pages = 0;
 
         const target = normUserName(name);
         for (let i = 0; i < voted.length; i++) {
             const r = voted[i];
-            if (normUserName(creators[r.pageId]) !== target) continue;
-            if (!(r.score > avg + 1e-9)) continue;
+            if (normUserName(creators[r.pageId]) !== target) {
+                continue;
+            }
+            if (!(r.score > avg + 1e-9)) {
+                continue;
+            }
             const room = Math.max(0.5, CONFIG.LEVEL_VOTE_MAX - avg);
             const ratio = Math.min(1, (r.score - avg) / room);
             bonus += CONFIG.LEVEL_BONUS_PER_PAGE * ratio;
@@ -1520,7 +1896,9 @@
     }
 
     function dimensionRatio(value, ref) {
-        if (!(value > 0) || !(ref > 0)) return 0;
+        if (!(value > 0) || !(ref > 0)) {
+            return 0;
+        }
         return value / ref;
     }
 
@@ -1529,7 +1907,7 @@
             comment: dimensionRatio(counts.commentCount, CONFIG.LEVEL_REF.comment),
             login: dimensionRatio(counts.totalDays, CONFIG.LEVEL_REF.login),
             create: dimensionRatio(counts.createCount, CONFIG.LEVEL_REF.create),
-            edit: dimensionRatio(counts.editCount, CONFIG.LEVEL_REF.edit)
+            edit: dimensionRatio(counts.editCount, CONFIG.LEVEL_REF.edit),
         };
 
         let weighted = 0;
@@ -1541,19 +1919,21 @@
         const detail = {};
         keys.forEach(function (k) {
             detail[k] = Math.round(
-                CONFIG.LEVEL_BASE_SCORE_MAX * CONFIG.LEVEL_WEIGHTS[k] * (ratios[k] || 0)
+                CONFIG.LEVEL_BASE_SCORE_MAX * CONFIG.LEVEL_WEIGHTS[k] * (ratios[k] || 0),
             );
         });
 
         return {
             base: Math.round(weighted * CONFIG.LEVEL_BASE_SCORE_MAX),
             ratios: ratios,
-            detail: detail
+            detail: detail,
         };
     }
 
     function levelFromScore(score) {
-        if (!(score > 0)) return 0;
+        if (!(score > 0)) {
+            return 0;
+        }
         return Math.floor(Math.pow(score / CONFIG.LEVEL_THRESHOLD, 1 / CONFIG.LEVEL_EXP));
     }
 
@@ -1563,7 +1943,9 @@
         const dates = new Set(metrics.dates || []);
 
         if (rec) {
-            bitmapToDates(rec.bitmap, today).forEach(function (d) { dates.add(d); });
+            bitmapToDates(rec.bitmap, today).forEach(function (d) {
+                dates.add(d);
+            });
         }
         dates.add(today);
 
@@ -1581,7 +1963,7 @@
             commentCount: metrics.commentCount || 0,
             totalDays: totalDays,
             createCount: metrics.createCount || 0,
-            editCount: metrics.editCount || 0
+            editCount: metrics.editCount || 0,
         };
         const breakdown = computeScoreBreakdown(counts);
         const score = breakdown.base + (bonusInfo.bonus || 0);
@@ -1600,7 +1982,7 @@
             createCount: counts.createCount,
             editCount: counts.editCount,
             partial: !!metrics.truncated || !!bonusInfo.failed,
-            ts: Date.now()
+            ts: Date.now(),
         };
     }
 
@@ -1621,7 +2003,9 @@
         const local = readUserlevelStats(name);
         if (local) {
             state.levelStats[name] = local;
-            if (!local.partial) state.levelFresh.add(name);
+            if (!local.partial) {
+                state.levelFresh.add(name);
+            }
             return local;
         }
 
@@ -1635,7 +2019,9 @@
         const stats = await buildStats(name, rec);
         state.levelStats[name] = stats;
         saveStats(name, stats);
-        if (!stats.partial) state.levelFresh.add(name);
+        if (!stats.partial) {
+            state.levelFresh.add(name);
+        }
         return stats;
     }
 
@@ -1644,13 +2030,25 @@
         const seen = new Set();
 
         names.forEach(function (name) {
-            if (!name || seen.has(name)) return;
+            if (!name || seen.has(name)) {
+                return;
+            }
             seen.add(name);
-            if (mw.util.isIPAddress(name)) return;
-            if (state.levelPending.has(name)) return;
-            if (state.levelFresh.has(name)) return;
-            if (state.levelFailedAt[name] &&
-                Date.now() - state.levelFailedAt[name] < CONFIG.LEVEL_RETRY_MS) return;
+            if (mw.util.isIPAddress(name)) {
+                return;
+            }
+            if (state.levelPending.has(name)) {
+                return;
+            }
+            if (state.levelFresh.has(name)) {
+                return;
+            }
+            if (
+                state.levelFailedAt[name] &&
+                Date.now() - state.levelFailedAt[name] < CONFIG.LEVEL_RETRY_MS
+            ) {
+                return;
+            }
 
             const ui = readLevelFromSiteUi(name);
             if (typeof ui === 'number') {
@@ -1663,12 +2061,18 @@
             todo.push(name);
         });
 
-        if (!todo.length) return;
+        if (!todo.length) {
+            return;
+        }
 
         // 自己优先；其他人在发请求前截断，避免为了 8 人读取上百个快照桶
         todo.sort(function (a, b) {
-            if (a === state.me) return -1;
-            if (b === state.me) return 1;
+            if (a === state.me) {
+                return -1;
+            }
+            if (b === state.me) {
+                return 1;
+            }
             return 0;
         });
         let othersKept = 0;
@@ -1676,14 +2080,20 @@
         for (let i = 0; i < todo.length; i++) {
             const n = todo[i];
             if (n !== state.me) {
-                if (othersKept >= CONFIG.LEVEL_MAX_USERS_PER_ROUND) continue;
+                if (othersKept >= CONFIG.LEVEL_MAX_USERS_PER_ROUND) {
+                    continue;
+                }
                 othersKept++;
             }
             batch.push(n);
         }
         todo.length = 0;
-        batch.forEach(function (n) { todo.push(n); });
-        todo.forEach(function (n) { state.levelPending.add(n); });
+        batch.forEach(function (n) {
+            todo.push(n);
+        });
+        todo.forEach(function (n) {
+            state.levelPending.add(n);
+        });
 
         (async function () {
             let records = {};
@@ -1717,20 +2127,30 @@
                 scheduleRender();
             }
         })().finally(function () {
-            todo.forEach(function (n) { state.levelPending.delete(n); });
+            todo.forEach(function (n) {
+                state.levelPending.delete(n);
+            });
         });
     }
 
     // Gadget 可能在本组件之后才写好缓存；只补高值，不用低缓存覆盖已算对的结果。
     function refreshAuthoritativeLevels() {
         const names = new Set();
-        state.messages.forEach(function (m) { names.add(m.user); });
-        state.archivedMessages.forEach(function (m) { names.add(m.user); });
-        if (!names.size) return;
+        state.messages.forEach(function (m) {
+            names.add(m.user);
+        });
+        state.archivedMessages.forEach(function (m) {
+            names.add(m.user);
+        });
+        if (!names.size) {
+            return;
+        }
 
         let changed = false;
         names.forEach(function (name) {
-            if (!name || mw.util.isIPAddress(name)) return;
+            if (!name || mw.util.isIPAddress(name)) {
+                return;
+            }
 
             const ui = readLevelFromSiteUi(name);
             if (typeof ui === 'number') {
@@ -1756,22 +2176,29 @@
             }
         });
 
-        if (changed && state.open) scheduleRender();
+        if (changed && state.open) {
+            scheduleRender();
+        }
     }
-
 
     /* ============================ 消息解析 ============================ */
     const LINE_RE = /^\*\s*\[([^\]]+)\]\s*([^：:]+)[：:]\s*([\s\S]*)$/;
     const TAG_RE = /<!--(recalled|deleted|tweet|reply):([^>]*)-->/g;
 
     function parseChatLine(line) {
-        if (!line || line.charAt(0) !== '*') return null;
+        if (!line || line.charAt(0) !== '*') {
+            return null;
+        }
         const m = line.match(LINE_RE);
-        if (!m) return null;
+        if (!m) {
+            return null;
+        }
 
         const time = m[1].trim();
         const user = m[2].trim();
-        if (!time || !user) return null;
+        if (!time || !user) {
+            return null;
+        }
 
         const raw = m[3];
         const status = { recalled: false, deleted: false, tweet: null, reply: null };
@@ -1779,16 +2206,19 @@
         TAG_RE.lastIndex = 0;
         let tag;
         while ((tag = TAG_RE.exec(raw))) {
-            if (tag[1] === 'recalled') status.recalled = true;
-            else if (tag[1] === 'deleted') status.deleted = true;
-            else if (tag[1] === 'tweet') status.tweet = tag[2].trim();
-            else if (tag[1] === 'reply') {
+            if (tag[1] === 'recalled') {
+                status.recalled = true;
+            } else if (tag[1] === 'deleted') {
+                status.deleted = true;
+            } else if (tag[1] === 'tweet') {
+                status.tweet = tag[2].trim();
+            } else if (tag[1] === 'reply') {
                 const parts = tag[2].split('|');
                 if (parts.length >= 3) {
                     status.reply = {
                         time: parts[0],
                         user: parts[1],
-                        excerpt: b64urlDecode(parts.slice(2).join('|'))
+                        excerpt: b64urlDecode(parts.slice(2).join('|')),
                     };
                 }
             }
@@ -1796,7 +2226,9 @@
 
         TAG_RE.lastIndex = 0;
         const text = raw.replace(TAG_RE, '').replace(/\s+$/, '');
-        if (!text && !status.tweet && !status.reply) return null;
+        if (!text && !status.tweet && !status.reply) {
+            return null;
+        }
 
         return {
             time: time,
@@ -1804,32 +2236,43 @@
             raw: raw,
             text: text,
             status: status,
-            key: time + '|' + user + '|' + text
+            key: time + '|' + user + '|' + text,
         };
     }
 
     function parseChatText(text) {
         const out = [];
         let src = String(text || '');
-        if (src.charCodeAt(0) === 0xFEFF) src = src.slice(1); // 去掉 BOM
+        if (src.charCodeAt(0) === 0xfeff) {
+            src = src.slice(1);
+        } // 去掉 BOM
         src.split('\n').forEach(function (line) {
             const m = parseChatLine(line);
-            if (m) out.push(m);
+            if (m) {
+                out.push(m);
+            }
         });
         return out;
     }
 
     async function fetchChatContent() {
         const data = await getApi().get({
-            action: 'query', formatversion: 2,
-            prop: 'revisions', rvprop: 'content|ids', rvslots: 'main',
-            titles: CONFIG.CHAT_PAGE
+            action: 'query',
+            formatversion: 2,
+            prop: 'revisions',
+            rvprop: 'content|ids',
+            rvslots: 'main',
+            titles: CONFIG.CHAT_PAGE,
         });
         const page = data.query && data.query.pages && data.query.pages[0];
-        if (!page || page.missing) return { text: '', revid: null };
+        if (!page || page.missing) {
+            return { text: '', revid: null };
+        }
         const rev = page.revisions && page.revisions[0];
-        const content = (rev && rev.slots && rev.slots.main && rev.slots.main.content) ||
-            (rev && rev.content) || '';
+        const content =
+            (rev && rev.slots && rev.slots.main && rev.slots.main.content) ||
+            (rev && rev.content) ||
+            '';
         return { text: content, revid: rev ? rev.revid : null };
     }
 
@@ -1846,15 +2289,22 @@
             clearTimeout(state.pollTimer);
             state.pollTimer = null;
         }
-        if (document.hidden || state.lockedOut) return;
+        if (document.hidden || state.lockedOut) {
+            return;
+        }
 
-        const wait = typeof delay === 'number'
-            ? delay
-            : (state.open ? CONFIG.POLL_OPEN_MS : CONFIG.POLL_CLOSED_MS);
+        const wait =
+            typeof delay === 'number'
+                ? delay
+                : state.open
+                  ? CONFIG.POLL_OPEN_MS
+                  : CONFIG.POLL_CLOSED_MS;
 
         state.pollTimer = setTimeout(function () {
             state.pollTimer = null;
-            pollOnce().then(function () { schedulePoll(); });
+            pollOnce().then(function () {
+                schedulePoll();
+            });
         }, wait);
     }
 
@@ -1863,13 +2313,21 @@
             clearTimeout(state.pollTimer);
             state.pollTimer = null;
         }
-        if (document.hidden) return;
-        pollOnce().then(function () { schedulePoll(); });
+        if (document.hidden) {
+            return;
+        }
+        pollOnce().then(function () {
+            schedulePoll();
+        });
     }
 
     async function pollOnce() {
-        if (state.polling) return;
-        if (document.hidden || state.lockedOut) return;
+        if (state.polling) {
+            return;
+        }
+        if (document.hidden || state.lockedOut) {
+            return;
+        }
 
         // 低频严格复查：运行中被加入黑名单时尽快卸载 UI
         if (state.me && !state.blacklisted) {
@@ -1886,16 +2344,22 @@
         try {
             // 先只取 revid，内容未变化时不拉全文
             const head = await getApi().get({
-                action: 'query', formatversion: 2,
-                prop: 'revisions', rvprop: 'ids',
-                titles: CONFIG.CHAT_PAGE
+                action: 'query',
+                formatversion: 2,
+                prop: 'revisions',
+                rvprop: 'ids',
+                titles: CONFIG.CHAT_PAGE,
             });
             const page = head.query && head.query.pages && head.query.pages[0];
-            if (!page) return;
+            if (!page) {
+                return;
+            }
             const rev = page.revisions && page.revisions[0];
             const revid = rev ? rev.revid : null;
 
-            if (state.loaded && revid === state.revid) return;
+            if (state.loaded && revid === state.revid) {
+                return;
+            }
 
             const full = await fetchChatContent();
             applyContent(full.text, full.revid);
@@ -1913,13 +2377,23 @@
         const oldVisibleCount = Math.max(CONFIG.INITIAL_VISIBLE, state.visibleCount);
         const oldVisibleStart = Math.max(0, oldLen - oldVisibleCount);
         const wasNearBottom = !state.open || isNearBottom();
-        const oldKeys = new Set(state.messages.map(function (m) { return m.key; }));
+        const oldKeys = new Set(
+            state.messages.map(function (m) {
+                return m.key;
+            }),
+        );
         const messages = parseChatText(text);
 
         // 服务端已经出现同 key 的消息 -> 清掉乐观更新
-        const serverKeys = new Set(messages.map(function (m) { return m.key; }));
+        const serverKeys = new Set(
+            messages.map(function (m) {
+                return m.key;
+            }),
+        );
         state.pending.forEach(function (p, key) {
-            if (serverKeys.has(key)) state.pending.delete(key);
+            if (serverKeys.has(key)) {
+                state.pending.delete(key);
+            }
         });
 
         state.messages = messages;
@@ -1943,21 +2417,29 @@
         }
         state.visibleCount = Math.max(
             CONFIG.INITIAL_VISIBLE,
-            Math.min(state.visibleCount, messages.length)
+            Math.min(state.visibleCount, messages.length),
         );
 
         // 被归档移出实时页的消息，只有原本就在当前可见窗口里的才保留到
         // 本地归档展示，避免一次归档就把整段历史重新铺进 DOM；
         // 如果它们因为网络抖动又回到实时页，prune 会自动去重。
         pruneArchivedLiveDuplicates();
-        const newKeySet = new Set(messages.map(function (m) { return m.key; }));
+        const newKeySet = new Set(
+            messages.map(function (m) {
+                return m.key;
+            }),
+        );
         if (state.open) {
             const removed = [];
             for (let i = oldVisibleStart; i < oldLive.length; i++) {
                 const m = oldLive[i];
-                if (!newKeySet.has(m.key)) removed.push(m);
+                if (!newKeySet.has(m.key)) {
+                    removed.push(m);
+                }
             }
-            if (removed.length) addArchivedMessages(removed, false);
+            if (removed.length) {
+                addArchivedMessages(removed, false);
+            }
         }
 
         // 一旦有归档内容，实时页全部显示，保证“归档在上、实时在下”的顺序
@@ -1966,37 +2448,59 @@
         }
 
         const users = new Set();
-        messages.forEach(function (m) { users.add(m.user); });
-        state.archivedMessages.forEach(function (m) { users.add(m.user); });
-        if (state.me) users.add(state.me);
+        messages.forEach(function (m) {
+            users.add(m.user);
+        });
+        state.archivedMessages.forEach(function (m) {
+            users.add(m.user);
+        });
+        if (state.me) {
+            users.add(state.me);
+        }
         state.userSet = users;
 
         // @ 提及提醒：首屏基线不弹；之后不论面板是否展开都提醒
         if (!first && state.me) {
             messages.forEach(function (m) {
-                if (oldKeys.has(m.key) || state.notified.has(m.key)) return;
-                if (m.user === state.me) return;
-                if (m.status.recalled || m.status.deleted) return;
-                if (!mentionsUser(m.text, state.me)) return;
+                if (oldKeys.has(m.key) || state.notified.has(m.key)) {
+                    return;
+                }
+                if (m.user === state.me) {
+                    return;
+                }
+                if (m.status.recalled || m.status.deleted) {
+                    return;
+                }
+                if (!mentionsUser(m.text, state.me)) {
+                    return;
+                }
                 state.notified.add(m.key);
                 showMentionNotice(m);
             });
         }
 
-        if (state.open) decorateUsers();
+        if (state.open) {
+            decorateUsers();
+        }
         scheduleRender();
         maybeArchive();
     }
 
     function mentionsUser(text, name) {
-        if (!text || !name) return false;
+        if (!text || !name) {
+            return false;
+        }
         const re = new RegExp('@' + escapeRegExp(name) + '(?![\\w\\u4e00-\\u9fa5.-])');
         return re.test(text);
     }
 
     function decorateUsers() {
-        const names = state.messages.map(function (m) { return m.user; });
-        state.archivedMessages.forEach(function (m) { names.push(m.user); });
+        const names = state.messages.map(function (m) {
+            return m.user;
+        });
+        state.archivedMessages.forEach(function (m) {
+            names.push(m.user);
+        });
         ensureAvatars(names);
         ensureLevels(names);
     }
@@ -2012,8 +2516,12 @@
     function readArchiveStamp() {
         try {
             const n = Number(mw.storage.get(KEY_ARCHIVE));
-            if (n) state.lastArchive = n;
-        } catch (e) { /* ignore */ }
+            if (n) {
+                state.lastArchive = n;
+            }
+        } catch (e) {
+            /* ignore */
+        }
     }
 
     function archiveNamespaceInfo() {
@@ -2022,7 +2530,9 @@
             if (t && typeof t.namespace === 'number') {
                 return { ns: t.namespace, prefix: t.title + '/Archive/' };
             }
-        } catch (e) { /* ignore */ }
+        } catch (e) {
+            /* ignore */
+        }
         return { ns: 0, prefix: CONFIG.ARCHIVE_PAGE_PREFIX };
     }
 
@@ -2034,21 +2544,31 @@
         let guard = 0;
 
         while (guard++ < 20) {
-            const params = Object.assign({
-                action: 'query', formatversion: 2, list: 'allpages',
-                apnamespace: info.ns,
-                apprefix: info.prefix,
-                aplimit: 'max',
-                apfilterredir: 'nonredirects'
-            }, cont);
+            const params = Object.assign(
+                {
+                    action: 'query',
+                    formatversion: 2,
+                    list: 'allpages',
+                    apnamespace: info.ns,
+                    apprefix: info.prefix,
+                    aplimit: 'max',
+                    apfilterredir: 'nonredirects',
+                },
+                cont,
+            );
             const data = await getApi().get(params);
-            (data.query && data.query.allpages || []).forEach(function (p) {
-                if (!p || !p.title || seen.has(p.title)) return;
+            ((data.query && data.query.allpages) || []).forEach(function (p) {
+                if (!p || !p.title || seen.has(p.title)) {
+                    return;
+                }
                 seen.add(p.title);
                 titles.push(p.title);
             });
-            if (data.continue) cont = data.continue;
-            else break;
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                break;
+            }
         }
         return titles;
     }
@@ -2060,19 +2580,25 @@
             let data;
             try {
                 data = await getApi().get({
-                    action: 'query', formatversion: 2,
-                    prop: 'revisions', rvprop: 'timestamp',
-                    titles: chunk.join('|')
+                    action: 'query',
+                    formatversion: 2,
+                    prop: 'revisions',
+                    rvprop: 'timestamp',
+                    titles: chunk.join('|'),
                 });
             } catch (e) {
                 continue;
             }
             const pages = (data.query && data.query.pages) || [];
             pages.forEach(function (p) {
-                if (!p || p.missing || !p.title) return;
+                if (!p || p.missing || !p.title) {
+                    return;
+                }
                 const rev = p.revisions && p.revisions[0];
                 let ts = rev && rev.timestamp ? Date.parse(rev.timestamp) : 0;
-                if (isNaN(ts)) ts = 0;
+                if (isNaN(ts)) {
+                    ts = 0;
+                }
                 out.push({ title: p.title, ts: ts });
             });
         }
@@ -2082,9 +2608,14 @@
     let archiveIndexPromise = null;
 
     function ensureArchiveIndex(force) {
-        if (archiveIndexPromise) return archiveIndexPromise;
-        if (!force && state.archiveIndexKnown &&
-            Date.now() - state.archiveIndexTs < CONFIG.ARCHIVE_INDEX_TTL_MS) {
+        if (archiveIndexPromise) {
+            return archiveIndexPromise;
+        }
+        if (
+            !force &&
+            state.archiveIndexKnown &&
+            Date.now() - state.archiveIndexTs < CONFIG.ARCHIVE_INDEX_TTL_MS
+        ) {
             return Promise.resolve();
         }
 
@@ -2093,7 +2624,9 @@
                 const titles = await fetchArchiveTitles();
                 const list = await fetchArchiveTimestamps(titles);
                 list.sort(function (a, b) {
-                    if (a.ts !== b.ts) return a.ts - b.ts;
+                    if (a.ts !== b.ts) {
+                        return a.ts - b.ts;
+                    }
                     return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
                 });
                 state.archiveIndex = list;
@@ -2119,78 +2652,138 @@
 
     async function fetchArchiveContent(title) {
         const data = await getApi().get({
-            action: 'query', formatversion: 2,
-            prop: 'revisions', rvprop: 'content', rvslots: 'main',
-            titles: title
+            action: 'query',
+            formatversion: 2,
+            prop: 'revisions',
+            rvprop: 'content',
+            rvslots: 'main',
+            titles: title,
         });
         const page = data.query && data.query.pages && data.query.pages[0];
-        if (!page || page.missing) return '';
+        if (!page || page.missing) {
+            return '';
+        }
         const rev = page.revisions && page.revisions[0];
         return (rev && rev.slots && rev.slots.main && rev.slots.main.content) || '';
     }
 
     function archiveCandidates() {
         return state.archiveIndex.filter(function (p) {
-            if (state.archiveLoaded.has(p.title)) return false;
-            if (state.archiveOldestTs === Infinity) return true;
-            if (p.ts < state.archiveOldestTs) return true;
-            if (p.ts === state.archiveOldestTs && state.archiveOldestTitle &&
-                p.title < state.archiveOldestTitle) return true;
+            if (state.archiveLoaded.has(p.title)) {
+                return false;
+            }
+            if (state.archiveOldestTs === Infinity) {
+                return true;
+            }
+            if (p.ts < state.archiveOldestTs) {
+                return true;
+            }
+            if (
+                p.ts === state.archiveOldestTs &&
+                state.archiveOldestTitle &&
+                p.title < state.archiveOldestTitle
+            ) {
+                return true;
+            }
             return false;
         });
     }
 
     function archiveHasOlder() {
-        if (!state.archiveIndexKnown) return true;
+        if (!state.archiveIndexKnown) {
+            return true;
+        }
         return archiveCandidates().length > 0;
     }
 
     function addArchivedMessages(list, atFront) {
-        if (!list || !list.length) return 0;
-        const liveKeys = new Set(state.messages.map(function (m) { return m.key; }));
+        if (!list || !list.length) {
+            return 0;
+        }
+        const liveKeys = new Set(
+            state.messages.map(function (m) {
+                return m.key;
+            }),
+        );
         const fresh = [];
 
         list.forEach(function (m) {
-            if (!m || liveKeys.has(m.key) || state.archivedKeys.has(m.key)) return;
+            if (!m || liveKeys.has(m.key) || state.archivedKeys.has(m.key)) {
+                return;
+            }
             m.archived = true;
             state.archivedKeys.add(m.key);
             fresh.push(m);
         });
-        if (!fresh.length) return 0;
+        if (!fresh.length) {
+            return 0;
+        }
 
         state.archivedMessages = atFront
             ? fresh.concat(state.archivedMessages)
             : state.archivedMessages.concat(fresh);
-        fresh.forEach(function (m) { state.userSet.add(m.user); });
+        fresh.forEach(function (m) {
+            state.userSet.add(m.user);
+        });
         return fresh.length;
     }
 
     // 如果某条消息又回到实时页，从本地归档展示里移除，避免重复
     function pruneArchivedLiveDuplicates() {
-        if (!state.archivedMessages.length) return;
-        const liveKeys = new Set(state.messages.map(function (m) { return m.key; }));
+        if (!state.archivedMessages.length) {
+            return;
+        }
+        const liveKeys = new Set(
+            state.messages.map(function (m) {
+                return m.key;
+            }),
+        );
         const kept = state.archivedMessages.filter(function (m) {
             return !liveKeys.has(m.key);
         });
-        if (kept.length === state.archivedMessages.length) return;
+        if (kept.length === state.archivedMessages.length) {
+            return;
+        }
         state.archivedMessages = kept;
-        state.archivedKeys = new Set(kept.map(function (m) { return m.key; }));
+        state.archivedKeys = new Set(
+            kept.map(function (m) {
+                return m.key;
+            }),
+        );
     }
 
     function maybeArchive() {
-        if (!CONFIG.ARCHIVE_ENABLED) return;
-        if (!isLoggedIn() || state.blacklisted || state.lockedOut) return;
-        if (state.archiving) return;
-        if (state.messages.length <= CONFIG.ARCHIVE_THRESHOLD) return;
-        if (Date.now() - state.lastArchive < CONFIG.ARCHIVE_COOLDOWN_MS) return;
+        if (!CONFIG.ARCHIVE_ENABLED) {
+            return;
+        }
+        if (!isLoggedIn() || state.blacklisted || state.lockedOut) {
+            return;
+        }
+        if (state.archiving) {
+            return;
+        }
+        if (state.messages.length <= CONFIG.ARCHIVE_THRESHOLD) {
+            return;
+        }
+        if (Date.now() - state.lastArchive < CONFIG.ARCHIVE_COOLDOWN_MS) {
+            return;
+        }
 
         state.lastArchive = Date.now();
-        try { mw.storage.set(KEY_ARCHIVE, String(state.lastArchive)); } catch (e) { /* ignore */ }
-        runArchive().catch(function () { /* 失败不阻断聊天 */ });
+        try {
+            mw.storage.set(KEY_ARCHIVE, String(state.lastArchive));
+        } catch (e) {
+            /* ignore */
+        }
+        runArchive().catch(function () {
+            /* 失败不阻断聊天 */
+        });
     }
 
     async function runArchive() {
-        if (state.archiving) return;
+        if (state.archiving) {
+            return;
+        }
         state.archiving = true;
         try {
             guardWrite();
@@ -2199,28 +2792,42 @@
 
             const msgLines = [];
             lines.forEach(function (line, i) {
-                if (parseChatLine(line)) msgLines.push(i);
+                if (parseChatLine(line)) {
+                    msgLines.push(i);
+                }
             });
-            if (msgLines.length <= CONFIG.ARCHIVE_THRESHOLD) return;
-            if (!page.revid) return; // 没有 revid 就无法安全裁剪
+            if (msgLines.length <= CONFIG.ARCHIVE_THRESHOLD) {
+                return;
+            }
+            if (!page.revid) {
+                return;
+            } // 没有 revid 就无法安全裁剪
 
             const movable = msgLines.length - CONFIG.ARCHIVE_KEEP_LIVE;
-            if (movable <= 0) return;
+            if (movable <= 0) {
+                return;
+            }
             const moveCount = Math.min(CONFIG.ARCHIVE_BATCH, movable);
-            if (moveCount <= 0) return;
+            if (moveCount <= 0) {
+                return;
+            }
 
             // 把第 moveCount 条消息所在的原始行也一起搬走，未解析行一并保留
             const cutIndex = msgLines[moveCount - 1] + 1;
             const batchLines = lines.slice(0, cutIndex);
             const batchText = batchLines.join('\n');
-            if (!batchText.trim()) return;
+            if (!batchText.trim()) {
+                return;
+            }
 
             const archiveTitle = CONFIG.ARCHIVE_PAGE_PREFIX + hash64(batchText);
             const api = getApi();
 
             // 1) 先复制到归档页（createonly；标题由内容指纹决定，重试幂等）
             await waitWriteBudget();
-            if (!(await enforceBlacklist())) return;
+            if (!(await enforceBlacklist())) {
+                return;
+            }
 
             let archived = false;
             try {
@@ -2232,7 +2839,7 @@
                     createonly: 1,
                     formatversion: 2,
                     assert: 'user',
-                    watchlist: 'nochange'
+                    watchlist: 'nochange',
                 });
                 archived = true;
             } catch (e) {
@@ -2242,7 +2849,9 @@
                     try {
                         const existing = await fetchArchiveContent(archiveTitle);
                         const norm = function (t) {
-                            return String(t || '').replace(/\r\n/g, '\n').replace(/\s+$/, '');
+                            return String(t || '')
+                                .replace(/\r\n/g, '\n')
+                                .replace(/\s+$/, '');
                         };
                         archived = norm(existing) === norm(batchText);
                     } catch (verifyError) {
@@ -2250,7 +2859,9 @@
                     }
                 }
             }
-            if (!archived) return; // 复制/校验失败：绝不裁剪
+            if (!archived) {
+                return;
+            } // 复制/校验失败：绝不裁剪
 
             if (!CONFIG.ARCHIVE_TRIM_LIVE) {
                 // 只备份不移动：实时页保持原样，历史仍全部保留在 Storage:Chat
@@ -2263,32 +2874,40 @@
             //    每次冲突都重新读取实时页，确认这批消息仍是页面前缀后再裁。
             try {
                 await enqueueChatWrite(function () {
-                    return withEditConflictRetry(async function () {
-                        const fresh = await readChatPage(true);
-                        const freshText = String(fresh.text || '');
-                        if (freshText.indexOf(batchText) !== 0) {
-                            throw new Error('archive-prefix-changed');
-                        }
-                        let remaining = freshText.slice(batchText.length);
-                        if (remaining.charAt(0) === '\n') remaining = remaining.slice(1);
+                    return withEditConflictRetry(
+                        async function () {
+                            const fresh = await readChatPage(true);
+                            const freshText = String(fresh.text || '');
+                            if (freshText.indexOf(batchText) !== 0) {
+                                throw new Error('archive-prefix-changed');
+                            }
+                            let remaining = freshText.slice(batchText.length);
+                            if (remaining.charAt(0) === '\n') {
+                                remaining = remaining.slice(1);
+                            }
 
-                        await waitWriteBudget();
-                        if (!(await enforceBlacklist())) {
-                            throw new Error('blacklist');
-                        }
-                        const params = {
-                            action: 'edit',
-                            title: CONFIG.CHAT_PAGE,
-                            text: remaining,
-                            summary: editSummary('归档并移出旧消息'),
-                            formatversion: 2,
-                            assert: 'user',
-                            watchlist: 'nochange'
-                        };
-                        if (fresh.revid) params.baserevid = fresh.revid;
-                        await getApi().postWithToken('csrf', params);
-                        return true;
-                    }, 8, '归档裁剪排队中');
+                            await waitWriteBudget();
+                            if (!(await enforceBlacklist())) {
+                                throw new Error('blacklist');
+                            }
+                            const params = {
+                                action: 'edit',
+                                title: CONFIG.CHAT_PAGE,
+                                text: remaining,
+                                summary: editSummary('归档并移出旧消息'),
+                                formatversion: 2,
+                                assert: 'user',
+                                watchlist: 'nochange',
+                            };
+                            if (fresh.revid) {
+                                params.baserevid = fresh.revid;
+                            }
+                            await getApi().postWithToken('csrf', params);
+                            return true;
+                        },
+                        8,
+                        '归档裁剪排队中',
+                    );
                 });
             } catch (e) {
                 // 前缀已变/持续冲突：实时页保持原样；归档页已保存，不会丢消息
@@ -2307,20 +2926,30 @@
     }
 
     async function loadArchiveOlder() {
-        if (state.archiveLoading || state.lockedOut) return;
+        if (state.archiveLoading || state.lockedOut) {
+            return;
+        }
         state.archiveLoading = true;
         scheduleRender();
 
         try {
-            if (!state.archiveIndexKnown) await ensureArchiveIndex(true);
-            if (!state.archiveIndexKnown) return;
+            if (!state.archiveIndexKnown) {
+                await ensureArchiveIndex(true);
+            }
+            if (!state.archiveIndexKnown) {
+                return;
+            }
 
             for (let guard = 0; guard < 10; guard++) {
                 const candidates = archiveCandidates();
-                if (!candidates.length) return;
+                if (!candidates.length) {
+                    return;
+                }
 
                 candidates.sort(function (a, b) {
-                    if (a.ts !== b.ts) return a.ts - b.ts;
+                    if (a.ts !== b.ts) {
+                        return a.ts - b.ts;
+                    }
                     return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
                 });
                 // 从最接近实时消息的一段开始，向更早的方向加载
@@ -2329,10 +2958,11 @@
                 const text = await fetchArchiveContent(part.title);
                 state.archiveLoaded.add(part.title);
 
-                if (state.archiveOldestTs === Infinity ||
+                if (
+                    state.archiveOldestTs === Infinity ||
                     part.ts < state.archiveOldestTs ||
-                    (part.ts === state.archiveOldestTs &&
-                        part.title < state.archiveOldestTitle)) {
+                    (part.ts === state.archiveOldestTs && part.title < state.archiveOldestTitle)
+                ) {
                     state.archiveOldestTs = part.ts;
                     state.archiveOldestTitle = part.title;
                 }
@@ -2363,21 +2993,31 @@
     // 补加载“比已加载归档段更新”的归档段（例如面板关闭期间别人归档的新批次）。
     // 这些段应追加在已有归档块之后、实时消息之前。
     async function loadNewerArchiveParts() {
-        if (archiveNewerLoading || state.archiveLoading || state.lockedOut) return;
-        if (!state.archivedMessages.length || state.archiveOldestTs === Infinity) return;
+        if (archiveNewerLoading || state.archiveLoading || state.lockedOut) {
+            return;
+        }
+        if (!state.archivedMessages.length || state.archiveOldestTs === Infinity) {
+            return;
+        }
 
         archiveNewerLoading = true;
         try {
-            const candidates = state.archiveIndex.filter(function (p) {
-                return !state.archiveLoaded.has(p.title) && p.ts > state.archiveNewestTs;
-            }).sort(function (a, b) {
-                if (a.ts !== b.ts) return a.ts - b.ts;
-                return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
-            });
+            const candidates = state.archiveIndex
+                .filter(function (p) {
+                    return !state.archiveLoaded.has(p.title) && p.ts > state.archiveNewestTs;
+                })
+                .sort(function (a, b) {
+                    if (a.ts !== b.ts) {
+                        return a.ts - b.ts;
+                    }
+                    return a.title < b.title ? -1 : a.title > b.title ? 1 : 0;
+                });
 
             let addedTotal = 0;
             for (let i = 0; i < candidates.length && i < 5; i++) {
-                if (state.lockedOut) break;
+                if (state.lockedOut) {
+                    break;
+                }
                 const part = candidates[i];
                 let text;
                 try {
@@ -2392,7 +3032,9 @@
 
             if (addedTotal) {
                 decorateUsers();
-                if (state.open) scheduleRender();
+                if (state.open) {
+                    scheduleRender();
+                }
             }
         } catch (e) {
             // 静默
@@ -2406,7 +3048,9 @@
     // 初始渲染最近 INITIAL_VISIBLE 条，向上可继续加载实时历史与归档。
     function isNearBottom() {
         const scroll = els.scroll;
-        if (!scroll) return true;
+        if (!scroll) {
+            return true;
+        }
         return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 80;
     }
 
@@ -2415,34 +3059,50 @@
     }
 
     function hasOlderHistory() {
-        if (hasHiddenLive()) return true;
-        if (!state.archiveIndexKnown) return true;
+        if (hasHiddenLive()) {
+            return true;
+        }
+        if (!state.archiveIndexKnown) {
+            return true;
+        }
         return archiveHasOlder();
     }
 
     function loadOlderMessages() {
-        if (!state.open || state.lockedOut) return;
+        if (!state.open || state.lockedOut) {
+            return;
+        }
 
         if (hasHiddenLive()) {
-            if (state.loadingOlder) return;
+            if (state.loadingOlder) {
+                return;
+            }
             state.loadingOlder = true;
             state.preserveScrollAnchor = true;
             state.visibleCount = Math.min(
                 state.messages.length,
-                Math.max(CONFIG.INITIAL_VISIBLE, state.visibleCount) + CONFIG.LOAD_MORE_STEP
+                Math.max(CONFIG.INITIAL_VISIBLE, state.visibleCount) + CONFIG.LOAD_MORE_STEP,
             );
             renderMessages();
-            setTimeout(function () { state.loadingOlder = false; }, 0);
+            setTimeout(function () {
+                state.loadingOlder = false;
+            }, 0);
             return;
         }
 
-        if (state.archiveIndexKnown && !archiveHasOlder()) return;
+        if (state.archiveIndexKnown && !archiveHasOlder()) {
+            return;
+        }
         loadArchiveOlder();
     }
 
     function scheduleRender() {
-        if (!state.open) return;
-        if (state.renderTimer) return;
+        if (!state.open) {
+            return;
+        }
+        if (state.renderTimer) {
+            return;
+        }
         state.renderTimer = setTimeout(function () {
             state.renderTimer = null;
             renderMessages();
@@ -2473,7 +3133,9 @@
     }
 
     function renderMessages() {
-        if (!els.list) return;
+        if (!els.list) {
+            return;
+        }
         const scroll = els.scroll;
         const nearBottom = isNearBottom();
         const prevTop = scroll ? scroll.scrollTop : 0;
@@ -2491,7 +3153,9 @@
         const visibleLive = start > 0 ? state.messages.slice(start) : state.messages;
         const archived = state.archivedMessages;
 
-        if (hasOlderHistory()) frag.appendChild(buildLoadMoreButton(start));
+        if (hasOlderHistory()) {
+            frag.appendChild(buildLoadMoreButton(start));
+        }
 
         if (!archived.length && !total && !state.pending.size) {
             const empty = document.createElement('div');
@@ -2556,11 +3220,21 @@
     function buildMessageRow(m, ctx) {
         const row = document.createElement('div');
         row.className = 'mwchat-row';
-        if (m.status.recalled) row.classList.add('is-recalled');
-        if (m.status.deleted) row.classList.add('is-deleted');
-        if (m.status.tweet) row.classList.add('is-tweet');
-        if (m.pending) row.classList.add('is-pending');
-        if (m.archived) row.classList.add('is-archived');
+        if (m.status.recalled) {
+            row.classList.add('is-recalled');
+        }
+        if (m.status.deleted) {
+            row.classList.add('is-deleted');
+        }
+        if (m.status.tweet) {
+            row.classList.add('is-tweet');
+        }
+        if (m.pending) {
+            row.classList.add('is-pending');
+        }
+        if (m.archived) {
+            row.classList.add('is-archived');
+        }
 
         // 头像：有 ID 用图片，无 ID 或加载失败用首字母占位。
         // takeAvatar 会优先复用上一轮已经加载好的节点，避免重绘时重复请求。
@@ -2604,7 +3278,9 @@
             body.textContent = '（此消息已撤回）';
             body.classList.add('mwchat-placeholder');
         } else {
-            if (m.status.reply) body.appendChild(buildReplyQuote(m.status.reply));
+            if (m.status.reply) {
+                body.appendChild(buildReplyQuote(m.status.reply));
+            }
             if (m.status.tweet) {
                 body.appendChild(buildTweetCard(m.status.tweet, m.text));
             } else {
@@ -2620,27 +3296,41 @@
         const box = document.createElement('div');
         box.className = 'mwchat-actions';
 
-        if (m.pending || m.status.recalled || m.status.deleted) return box;
-        if (!ctx.me) return box;
+        if (m.pending || m.status.recalled || m.status.deleted) {
+            return box;
+        }
+        if (!ctx.me) {
+            return box;
+        }
 
-        box.appendChild(actionButton('回复', 'mwchat-act-reply', function () {
-            startReply(m);
-        }));
+        box.appendChild(
+            actionButton('回复', 'mwchat-act-reply', function () {
+                startReply(m);
+            }),
+        );
 
         // 归档消息本身只读：可以回复，但不能撤回/删除
-        if (m.archived) return box;
+        if (m.archived) {
+            return box;
+        }
 
         if (m.user === ctx.me) {
-            box.appendChild(actionButton('撤回', 'mwchat-act-recall', function () {
-                return recallMessage(m);
-            }));
+            box.appendChild(
+                actionButton('撤回', 'mwchat-act-recall', function () {
+                    return recallMessage(m);
+                }),
+            );
         } else if (ctx.isAdmin) {
-            box.appendChild(actionButton('删除', 'mwchat-act-delete', function () {
-                return deleteMessage(m);
-            }));
-            box.appendChild(actionButton('拉黑', 'mwchat-act-blacklist', function () {
-                return blacklistUser(m.user);
-            }));
+            box.appendChild(
+                actionButton('删除', 'mwchat-act-delete', function () {
+                    return deleteMessage(m);
+                }),
+            );
+            box.appendChild(
+                actionButton('拉黑', 'mwchat-act-blacklist', function () {
+                    return blacklistUser(m.user);
+                }),
+            );
         }
         return box;
     }
@@ -2653,9 +3343,11 @@
         b.addEventListener('click', function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
-            Promise.resolve().then(fn).catch(function (e) {
-                setStatus('操作失败：' + describeError(e), true);
-            });
+            Promise.resolve()
+                .then(fn)
+                .catch(function (e) {
+                    setStatus('操作失败：' + describeError(e), true);
+                });
         });
         return b;
     }
@@ -2673,8 +3365,15 @@
     }
 
     function buildReplyTag(target) {
-        return '<!--reply:' + target.time + '|' + target.user + '|' +
-            b64urlEncode(replyExcerpt(target)) + '-->';
+        return (
+            '<!--reply:' +
+            target.time +
+            '|' +
+            target.user +
+            '|' +
+            b64urlEncode(replyExcerpt(target)) +
+            '-->'
+        );
     }
 
     function buildReplyQuote(reply) {
@@ -2760,16 +3459,23 @@
     let mentionReCache = { sig: '', re: null };
 
     function getMentionRegex() {
-        const names = Array.from(state.userSet).filter(function (n) { return !!n; });
+        const names = Array.from(state.userSet).filter(function (n) {
+            return !!n;
+        });
         const sig = names.join('\n');
-        if (mentionReCache.sig === sig && mentionReCache.re) return mentionReCache.re;
+        if (mentionReCache.sig === sig && mentionReCache.re) {
+            return mentionReCache.re;
+        }
 
         const alt = names
             .slice()
-            .sort(function (a, b) { return b.length - a.length; })
+            .sort(function (a, b) {
+                return b.length - a.length;
+            })
             .map(escapeRegExp);
 
-        const pattern = '@(?:' +
+        const pattern =
+            '@(?:' +
             (alt.length ? alt.join('|') + '|' : '') +
             '[\\w\\u4e00-\\u9fa5][\\w\\u4e00-\\u9fa5.\\-]{0,31})';
 
@@ -2785,7 +3491,10 @@
         let last = 0;
         let m;
         while ((m = re.exec(str))) {
-            if (!m[0]) { re.lastIndex++; continue; }
+            if (!m[0]) {
+                re.lastIndex++;
+                continue;
+            }
             if (m.index > last) {
                 body.appendChild(document.createTextNode(str.slice(last, m.index)));
             }
@@ -2801,7 +3510,9 @@
     }
 
     function scrollToBottom() {
-        if (!els.scroll) return;
+        if (!els.scroll) {
+            return;
+        }
         els.scroll.scrollTop = els.scroll.scrollHeight;
     }
 
@@ -2811,14 +3522,18 @@
 
     /* ============================ 状态提示 / @ 提醒 ============================ */
     function setStatus(msg, isError) {
-        if (!els.status) return;
+        if (!els.status) {
+            return;
+        }
         els.status.textContent = msg || '';
         els.status.classList.toggle('is-error', !!isError);
         els.status.classList.toggle('is-visible', !!msg);
         clearTimeout(state.statusTimer);
         if (msg) {
             state.statusTimer = setTimeout(function () {
-                if (!els.status) return;
+                if (!els.status) {
+                    return;
+                }
                 els.status.textContent = '';
                 els.status.classList.remove('is-visible');
             }, 5000);
@@ -2839,8 +3554,12 @@
     }
 
     function removeNoticeCard(card) {
-        if (card && card.parentNode) card.parentNode.removeChild(card);
-        state.noticeCards = state.noticeCards.filter(function (c) { return c !== card; });
+        if (card && card.parentNode) {
+            card.parentNode.removeChild(card);
+        }
+        state.noticeCards = state.noticeCards.filter(function (c) {
+            return c !== card;
+        });
     }
 
     function clearNoticeStack() {
@@ -2852,7 +3571,9 @@
     }
 
     function showMentionNotice(msg) {
-        if (!document.body || state.lockedOut) return;
+        if (!document.body || state.lockedOut) {
+            return;
+        }
         const stack = ensureNoticeStack();
 
         const card = document.createElement('div');
@@ -2871,7 +3592,9 @@
         card.appendChild(title);
         card.appendChild(text);
 
-        const close = function () { removeNoticeCard(card); };
+        const close = function () {
+            removeNoticeCard(card);
+        };
         const jump = function () {
             close();
             try {
@@ -2879,12 +3602,22 @@
                     // 面板已展开：直接滚到最新消息（被 @ 的消息就在最近窗口内）
                     scrollToBottom();
                     if (els.input) {
-                        try { els.input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+                        try {
+                            els.input.focus({ preventScroll: true });
+                        } catch (e) {
+                            /* ignore */
+                        }
                     }
                 } else {
-                    try { open(); } catch (e) { /* locked out */ }
+                    try {
+                        open();
+                    } catch (e) {
+                        /* locked out */
+                    }
                 }
-            } catch (e) { /* locked out */ }
+            } catch (e) {
+                /* locked out */
+            }
         };
 
         card.addEventListener('click', jump);
@@ -2912,24 +3645,32 @@
 
         for (let i = state.messages.length - 1; i >= 0 && names.length < 60; i--) {
             const u = state.messages[i].user;
-            if (!u || u === state.me || seen.has(u)) continue;
+            if (!u || u === state.me || seen.has(u)) {
+                continue;
+            }
             seen.add(u);
             names.push(u);
         }
         state.userSet.forEach(function (u) {
-            if (!u || u === state.me || seen.has(u)) return;
+            if (!u || u === state.me || seen.has(u)) {
+                return;
+            }
             seen.add(u);
             names.push(u);
         });
 
         const q = String(query || '').toLowerCase();
-        return names.filter(function (n) {
-            return !q || n.toLowerCase().indexOf(q) !== -1;
-        }).slice(0, CONFIG.MENTION_MAX);
+        return names
+            .filter(function (n) {
+                return !q || n.toLowerCase().indexOf(q) !== -1;
+            })
+            .slice(0, CONFIG.MENTION_MAX);
     }
 
     function renderMentionList() {
-        if (!els.mentions) return;
+        if (!els.mentions) {
+            return;
+        }
         els.mentions.textContent = '';
 
         if (!state.mention.open || !state.mention.items.length) {
@@ -2939,8 +3680,8 @@
 
         state.mention.items.forEach(function (name, idx) {
             const item = document.createElement('div');
-            item.className = 'mwchat-mention-item' +
-                (idx === state.mention.index ? ' is-active' : '');
+            item.className =
+                'mwchat-mention-item' + (idx === state.mention.index ? ' is-active' : '');
             item.appendChild(buildInitialAvatar(name));
 
             const label = document.createElement('span');
@@ -2958,11 +3699,15 @@
 
     function hideMentions() {
         state.mention = { open: false, items: [], index: -1, start: -1, end: -1 };
-        if (els.mentions) els.mentions.classList.remove('is-open');
+        if (els.mentions) {
+            els.mentions.classList.remove('is-open');
+        }
     }
 
     function updateMentionFromInput() {
-        if (!els.input) return;
+        if (!els.input) {
+            return;
+        }
         const value = els.input.value;
         const caret = els.input.selectionStart || 0;
         const before = value.slice(0, caret);
@@ -2970,10 +3715,18 @@
         let at = -1;
         for (let i = caret - 1; i >= 0; i--) {
             const ch = before[i];
-            if (ch === '@') { at = i; break; }
-            if (/\s/.test(ch)) break;
+            if (ch === '@') {
+                at = i;
+                break;
+            }
+            if (/\s/.test(ch)) {
+                break;
+            }
         }
-        if (at < 0) { hideMentions(); return; }
+        if (at < 0) {
+            hideMentions();
+            return;
+        }
 
         const query = before.slice(at + 1);
         if (query.length > 32 || query.indexOf('@') !== -1) {
@@ -2982,29 +3735,41 @@
         }
 
         const items = mentionCandidates(query);
-        if (!items.length) { hideMentions(); return; }
+        if (!items.length) {
+            hideMentions();
+            return;
+        }
 
         state.mention = {
             open: true,
             items: items,
             index: 0,
             start: at,
-            end: caret
+            end: caret,
         };
         renderMentionList();
     }
 
     function insertMention(name) {
-        if (!els.input) return;
+        if (!els.input) {
+            return;
+        }
         const text = els.input.value;
         const start = state.mention.start;
         const end = state.mention.end;
-        if (start < 0 || end < start) { hideMentions(); return; }
+        if (start < 0 || end < start) {
+            hideMentions();
+            return;
+        }
 
         const next = text.slice(0, start) + '@' + name + ' ' + text.slice(end);
         els.input.value = next;
         const pos = start + name.length + 2;
-        try { els.input.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+        try {
+            els.input.setSelectionRange(pos, pos);
+        } catch (e) {
+            /* ignore */
+        }
         hideMentions();
         els.input.focus();
     }
@@ -3028,37 +3793,54 @@
                 els.composerExcerpt.textContent = replyExcerpt(composer.target) || '原消息';
             }
         }
-        if (els.tweetBtn) els.tweetBtn.hidden = true;
+        if (els.tweetBtn) {
+            els.tweetBtn.hidden = true;
+        }
         if (els.input) {
-            els.input.placeholder = composer.type === 'tweet'
-                ? '写一句推文说明（可留空）'
-                : '回复此消息…';
-            if (!preserveDraft) els.input.value = '';
-            try { els.input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+            els.input.placeholder =
+                composer.type === 'tweet' ? '写一句推文说明（可留空）' : '回复此消息…';
+            if (!preserveDraft) {
+                els.input.value = '';
+            }
+            try {
+                els.input.focus({ preventScroll: true });
+            } catch (e) {
+                /* ignore */
+            }
         }
         hideMentions();
     }
 
     function clearComposer(clearInput) {
         state.composer = null;
-        if (els.composer) els.composer.classList.remove('is-active');
-        if (els.tweetBtn) els.tweetBtn.hidden = false;
+        if (els.composer) {
+            els.composer.classList.remove('is-active');
+        }
+        if (els.tweetBtn) {
+            els.tweetBtn.hidden = false;
+        }
         if (els.input) {
             els.input.placeholder = normalInputPlaceholder();
-            if (clearInput) els.input.value = '';
+            if (clearInput) {
+                els.input.value = '';
+            }
         }
     }
 
     function startReply(m) {
-        if (!isLoggedIn() || !m || m.pending) return;
-        if (m.status.recalled || m.status.deleted) return;
+        if (!isLoggedIn() || !m || m.pending) {
+            return;
+        }
+        if (m.status.recalled || m.status.deleted) {
+            return;
+        }
         setComposer({
             type: 'reply',
             target: {
                 time: m.time,
                 user: m.user,
-                text: m.text
-            }
+                text: m.text,
+            },
         });
     }
 
@@ -3075,7 +3857,9 @@
         const clean = String(text == null ? '' : text)
             .replace(/[\r\n]+/g, ' ')
             .trim();
-        if (!clean) return;
+        if (!clean) {
+            return;
+        }
         if (clean.length > CONFIG.MAX_LINE_LEN) {
             setStatus('消息过长', true);
             return;
@@ -3093,23 +3877,27 @@
 
         try {
             await enqueueChatWrite(function () {
-                return withEditConflictRetry(async function () {
-                    await waitWriteBudget();
-                    // 紧贴写入前再校验一次，避免在等待预算期间被拉黑仍能发出
-                    if (!(await enforceBlacklist())) {
-                        throw new Error('聊天权限校验失败或你已被拉黑');
-                    }
-                    await getApi().postWithToken('csrf', {
-                        action: 'edit',
-                        title: CONFIG.CHAT_PAGE,
-                        appendtext: '\n' + line,
-                        summary: editSummary('发送聊天消息'),
-                        formatversion: 2,
-                        assert: 'user',
-                        watchlist: 'nochange'
-                    });
-                    return true;
-                }, 6, '发送排队中');
+                return withEditConflictRetry(
+                    async function () {
+                        await waitWriteBudget();
+                        // 紧贴写入前再校验一次，避免在等待预算期间被拉黑仍能发出
+                        if (!(await enforceBlacklist())) {
+                            throw new Error('聊天权限校验失败或你已被拉黑');
+                        }
+                        await getApi().postWithToken('csrf', {
+                            action: 'edit',
+                            title: CONFIG.CHAT_PAGE,
+                            appendtext: '\n' + line,
+                            summary: editSummary('发送聊天消息'),
+                            formatversion: 2,
+                            assert: 'user',
+                            watchlist: 'nochange',
+                        });
+                        return true;
+                    },
+                    6,
+                    '发送排队中',
+                );
             });
 
             // 服务端内容到达后由 applyContent 自动清掉 pending；兜底 15 秒
@@ -3133,7 +3921,9 @@
     }
 
     async function submitInput() {
-        if (!els.input) return;
+        if (!els.input) {
+            return;
+        }
         // 过滤用户输入里的注释定界符，避免伪造 recalled/deleted/tweet/reply 标记
         const note = els.input.value
             .replace(/[\r\n]+/g, ' ')
@@ -3141,18 +3931,27 @@
             .trim();
 
         const composer = state.composer;
-        if (!composer && !note) return;
+        if (!composer && !note) {
+            return;
+        }
         if (!isLoggedIn()) {
             setStatus('请先登录后再发言', true);
             return;
         }
-        if (composer && composer.type === 'reply' && !note) return;
+        if (composer && composer.type === 'reply' && !note) {
+            return;
+        }
 
         let outgoing;
         if (composer && composer.type === 'tweet') {
-            outgoing = '📢 [[' + composer.page + ']]' +
+            outgoing =
+                '📢 [[' +
+                composer.page +
+                ']]' +
                 (note ? ' ' + note : '') +
-                '<!--tweet:' + composer.page + '-->';
+                '<!--tweet:' +
+                composer.page +
+                '-->';
         } else if (composer && composer.type === 'reply') {
             outgoing = note + buildReplyTag(composer.target);
         } else {
@@ -3170,7 +3969,9 @@
         } catch (e) {
             if (els.input) {
                 els.input.value = draft;
-                if (savedComposer) setComposer(savedComposer, true);
+                if (savedComposer) {
+                    setComposer(savedComposer, true);
+                }
                 els.input.focus();
             }
         }
@@ -3178,57 +3979,77 @@
 
     // 定位消息行并写回标记（撤回/删除共用）
     async function markChatLine(msg, kind, byUser, summary) {
-        if (!msg || !byUser) return false;
+        if (!msg || !byUser) {
+            return false;
+        }
 
         return enqueueChatWrite(function () {
             return (async function () {
                 const api = getApi();
                 try {
-                    return await withEditConflictRetry(async function () {
-                        const page = await readChatPage(true);
-                        const lines = page.text.split('\n');
-                        let found = -1;
+                    return await withEditConflictRetry(
+                        async function () {
+                            const page = await readChatPage(true);
+                            const lines = page.text.split('\n');
+                            let found = -1;
 
-                        for (let i = 0; i < lines.length; i++) {
-                            const m = lines[i].match(LINE_RE);
-                            if (!m) continue;
-                            if (m[1].trim() === msg.time &&
-                                m[2].trim() === msg.user &&
-                                m[3].indexOf(msg.text) === 0) {
-                                found = i;
-                                break;
+                            for (let i = 0; i < lines.length; i++) {
+                                const m = lines[i].match(LINE_RE);
+                                if (!m) {
+                                    continue;
+                                }
+                                if (
+                                    m[1].trim() === msg.time &&
+                                    m[2].trim() === msg.user &&
+                                    m[3].indexOf(msg.text) === 0
+                                ) {
+                                    found = i;
+                                    break;
+                                }
                             }
-                        }
 
-                        if (found < 0) {
-                            setStatus('未找到该消息，可能已被存档或删除', true);
-                            return false;
-                        }
-                        if (/<!--(recalled|deleted):/.test(lines[found])) return false;
+                            if (found < 0) {
+                                setStatus('未找到该消息，可能已被存档或删除', true);
+                                return false;
+                            }
+                            if (/<!--(recalled|deleted):/.test(lines[found])) {
+                                return false;
+                            }
 
-                        lines[found] += '<!--' + kind + ':by:' + byUser + ':' +
-                            new Date().toISOString() + '-->';
+                            lines[found] +=
+                                '<!--' +
+                                kind +
+                                ':by:' +
+                                byUser +
+                                ':' +
+                                new Date().toISOString() +
+                                '-->';
 
-                        const params = {
-                            action: 'edit',
-                            title: CONFIG.CHAT_PAGE,
-                            text: lines.join('\n'),
-                            summary: editSummary(summary),
-                            formatversion: 2,
-                            assert: 'user',
-                            watchlist: 'nochange'
-                        };
-                        if (page.revid) params.baserevid = page.revid;
+                            const params = {
+                                action: 'edit',
+                                title: CONFIG.CHAT_PAGE,
+                                text: lines.join('\n'),
+                                summary: editSummary(summary),
+                                formatversion: 2,
+                                assert: 'user',
+                                watchlist: 'nochange',
+                            };
+                            if (page.revid) {
+                                params.baserevid = page.revid;
+                            }
 
-                        await waitWriteBudget();
-                        if (!(await enforceBlacklist())) {
-                            setStatus('聊天权限校验失败或你已被拉黑，操作已阻止', true);
-                            return false;
-                        }
-                        await api.postWithToken('csrf', params);
-                        pollNow();
-                        return true;
-                    }, 6, '消息编辑冲突');
+                            await waitWriteBudget();
+                            if (!(await enforceBlacklist())) {
+                                setStatus('聊天权限校验失败或你已被拉黑，操作已阻止', true);
+                                return false;
+                            }
+                            await api.postWithToken('csrf', params);
+                            pollNow();
+                            return true;
+                        },
+                        6,
+                        '消息编辑冲突',
+                    );
                 } catch (e) {
                     setStatus('操作失败：' + describeError(e), true);
                     return false;
@@ -3239,17 +4060,29 @@
 
     async function recallMessage(msg) {
         guardWrite();
-        if (!isLoggedIn() || msg.user !== state.me) return;
-        if (msg.status.recalled || msg.status.deleted) return;
+        if (!isLoggedIn() || msg.user !== state.me) {
+            return;
+        }
+        if (msg.status.recalled || msg.status.deleted) {
+            return;
+        }
         await markChatLine(msg, 'recalled', state.me, '撤回聊天消息');
     }
 
     async function deleteMessage(msg) {
         guardWrite();
-        if (!state.isAdmin || !isLoggedIn()) return;
-        if (msg.user === state.me) return;
-        if (msg.status.recalled || msg.status.deleted) return;
-        if (!confirm('删除 ' + msg.user + ' 的这条消息？')) return;
+        if (!state.isAdmin || !isLoggedIn()) {
+            return;
+        }
+        if (msg.user === state.me) {
+            return;
+        }
+        if (msg.status.recalled || msg.status.deleted) {
+            return;
+        }
+        if (!confirm('删除 ' + msg.user + ' 的这条消息？')) {
+            return;
+        }
         await markChatLine(msg, 'deleted', state.me, '管理员删除聊天消息');
     }
 
@@ -3261,7 +4094,9 @@
             return;
         }
         const page = mw.config.get('wgPageName');
-        if (!page) return;
+        if (!page) {
+            return;
+        }
         // 说明文字直接在输入框里写；发送时再组合 tweet 标记
         setComposer({ type: 'tweet', page: page });
     }
@@ -3269,7 +4104,9 @@
     /* ============================ 面板打开 / 关闭 ============================ */
     function open() {
         guardWrite();
-        if (state.open || state.lockedOut || !els.panel) return;
+        if (state.open || state.lockedOut || !els.panel) {
+            return;
+        }
         state.open = true;
         dismissTriggerPeek();
 
@@ -3282,7 +4119,9 @@
         void els.panel.offsetWidth;
 
         requestAnimationFrame(function () {
-            if (!state.open || !els.panel) return;
+            if (!state.open || !els.panel) {
+                return;
+            }
             els.panel.classList.add('is-open');
             els.wrap.classList.add('is-hidden');
             pollNow();
@@ -3290,23 +4129,33 @@
             ensureArchiveIndex(true);
 
             requestAnimationFrame(function () {
-                if (!els.scroll) return;
+                if (!els.scroll) {
+                    return;
+                }
                 scrollToBottom();
                 // 移动端不自动聚焦，避免键盘立刻弹起盖住面板
                 if (!isMobile() && els.input) {
-                    try { els.input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+                    try {
+                        els.input.focus({ preventScroll: true });
+                    } catch (e) {
+                        /* ignore */
+                    }
                 }
             });
         });
 
         // 黑名单校验放到后台：不阻塞打开动画；命中会立即 lockOut
         if (state.me) {
-            enforceBlacklist().catch(function () { /* ignore */ });
+            enforceBlacklist().catch(function () {
+                /* ignore */
+            });
         }
     }
 
     function close() {
-        if (!state.open) return;
+        if (!state.open) {
+            return;
+        }
         state.open = false;
         els.panel.classList.remove('is-open');
         els.wrap.classList.remove('is-hidden');
@@ -3319,7 +4168,9 @@
     const PANEL_MARGIN = 8;
 
     function applyPanelRect(left, top, width, height) {
-        if (!els.panel || isMobile()) return;
+        if (!els.panel || isMobile()) {
+            return;
+        }
         const maxW = Math.min(CONFIG.PANEL_MAX_W, window.innerWidth - PANEL_MARGIN * 2);
         const maxH = Math.min(CONFIG.PANEL_MAX_H, window.innerHeight - PANEL_MARGIN * 2);
         const w = Math.min(Math.max(width, CONFIG.PANEL_MIN_W), maxW);
@@ -3336,7 +4187,9 @@
     }
 
     function restorePanelGeometry() {
-        if (!els.panel) return;
+        if (!els.panel) {
+            return;
+        }
         if (isMobile()) {
             ['left', 'top', 'right', 'bottom', 'width', 'height'].forEach(function (p) {
                 els.panel.style[p] = '';
@@ -3348,10 +4201,17 @@
         try {
             const raw = mw.storage.get(KEY_PANEL);
             o = raw ? JSON.parse(raw) : null;
-        } catch (e) { /* ignore */ }
+        } catch (e) {
+            /* ignore */
+        }
 
-        if (o && typeof o.left === 'number' && typeof o.top === 'number' &&
-            typeof o.width === 'number' && typeof o.height === 'number') {
+        if (
+            o &&
+            typeof o.left === 'number' &&
+            typeof o.top === 'number' &&
+            typeof o.width === 'number' &&
+            typeof o.height === 'number'
+        ) {
             applyPanelRect(o.left, o.top, o.width, o.height);
         } else {
             ['left', 'top', 'right', 'bottom', 'width', 'height'].forEach(function (p) {
@@ -3361,16 +4221,23 @@
     }
 
     function savePanelGeometry() {
-        if (!els.panel || !state.open || isMobile()) return;
+        if (!els.panel || !state.open || isMobile()) {
+            return;
+        }
         const r = els.panel.getBoundingClientRect();
         try {
-            mw.storage.set(KEY_PANEL, JSON.stringify({
-                left: Math.round(r.left),
-                top: Math.round(r.top),
-                width: Math.round(r.width),
-                height: Math.round(r.height)
-            }));
-        } catch (e) { /* ignore */ }
+            mw.storage.set(
+                KEY_PANEL,
+                JSON.stringify({
+                    left: Math.round(r.left),
+                    top: Math.round(r.top),
+                    width: Math.round(r.width),
+                    height: Math.round(r.height),
+                }),
+            );
+        } catch (e) {
+            /* ignore */
+        }
     }
 
     function ensureAbsoluteRect() {
@@ -3385,12 +4252,18 @@
     }
 
     function bindWindowDragAndResize() {
-        if (!els.panel) return;
+        if (!els.panel) {
+            return;
+        }
 
         // 标题栏拖动窗口
         els.header.addEventListener('pointerdown', function (e) {
-            if (isMobile() || e.button !== 0 || !state.open) return;
-            if (e.target.closest('button, a, input, textarea, select')) return;
+            if (isMobile() || e.button !== 0 || !state.open) {
+                return;
+            }
+            if (e.target.closest('button, a, input, textarea, select')) {
+                return;
+            }
             e.preventDefault();
 
             const start = ensureAbsoluteRect();
@@ -3400,16 +4273,18 @@
             document.body.classList.add('mwchat-dragging');
 
             function onMove(ev) {
-                if (!els.panel) return;
+                if (!els.panel) {
+                    return;
+                }
                 const left = clamp(
                     start.left + (ev.clientX - sx),
                     PANEL_MARGIN,
-                    window.innerWidth - PANEL_MARGIN - start.width
+                    window.innerWidth - PANEL_MARGIN - start.width,
                 );
                 const top = clamp(
                     start.top + (ev.clientY - sy),
                     PANEL_MARGIN,
-                    window.innerHeight - PANEL_MARGIN - start.height
+                    window.innerHeight - PANEL_MARGIN - start.height,
                 );
                 els.panel.style.left = left + 'px';
                 els.panel.style.top = top + 'px';
@@ -3419,7 +4294,9 @@
                 document.removeEventListener('pointermove', onMove);
                 document.removeEventListener('pointerup', onUp);
                 document.removeEventListener('pointercancel', onUp);
-                if (els.panel) els.panel.classList.remove('is-dragging');
+                if (els.panel) {
+                    els.panel.classList.remove('is-dragging');
+                }
                 document.body.classList.remove('mwchat-dragging');
                 savePanelGeometry();
             }
@@ -3432,7 +4309,9 @@
         // 四个角都能拉伸，但角落没有任何可见样式
         (els.resizeHandles || []).forEach(function (handle) {
             handle.addEventListener('pointerdown', function (e) {
-                if (isMobile() || e.button !== 0 || !state.open) return;
+                if (isMobile() || e.button !== 0 || !state.open) {
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
 
@@ -3444,11 +4323,16 @@
                 document.body.classList.add('mwchat-dragging');
 
                 function onMove(ev) {
-                    if (!els.panel) return;
+                    if (!els.panel) {
+                        return;
+                    }
                     const dx = ev.clientX - sx;
                     const dy = ev.clientY - sy;
                     const maxW = Math.min(CONFIG.PANEL_MAX_W, window.innerWidth - PANEL_MARGIN * 2);
-                    const maxH = Math.min(CONFIG.PANEL_MAX_H, window.innerHeight - PANEL_MARGIN * 2);
+                    const maxH = Math.min(
+                        CONFIG.PANEL_MAX_H,
+                        window.innerHeight - PANEL_MARGIN * 2,
+                    );
                     const right = start.left + start.width;
                     const bottom = start.top + start.height;
 
@@ -3461,13 +4345,13 @@
                         width = clamp(
                             start.width + dx,
                             CONFIG.PANEL_MIN_W,
-                            Math.min(maxW, window.innerWidth - PANEL_MARGIN - left)
+                            Math.min(maxW, window.innerWidth - PANEL_MARGIN - left),
                         );
                     } else {
                         width = clamp(
                             start.width - dx,
                             CONFIG.PANEL_MIN_W,
-                            Math.min(maxW, right - PANEL_MARGIN)
+                            Math.min(maxW, right - PANEL_MARGIN),
                         );
                         left = right - width;
                     }
@@ -3476,13 +4360,13 @@
                         height = clamp(
                             start.height + dy,
                             CONFIG.PANEL_MIN_H,
-                            Math.min(maxH, window.innerHeight - PANEL_MARGIN - top)
+                            Math.min(maxH, window.innerHeight - PANEL_MARGIN - top),
                         );
                     } else {
                         height = clamp(
                             start.height - dy,
                             CONFIG.PANEL_MIN_H,
-                            Math.min(maxH, bottom - PANEL_MARGIN)
+                            Math.min(maxH, bottom - PANEL_MARGIN),
                         );
                         top = bottom - height;
                     }
@@ -3499,7 +4383,9 @@
                     document.removeEventListener('pointermove', onMove);
                     document.removeEventListener('pointerup', onUp);
                     document.removeEventListener('pointercancel', onUp);
-                    if (els.panel) els.panel.classList.remove('is-resizing');
+                    if (els.panel) {
+                        els.panel.classList.remove('is-resizing');
+                    }
                     document.body.classList.remove('mwchat-dragging');
                     savePanelGeometry();
                 }
@@ -3646,7 +4532,9 @@
         });
 
         panel.append(header, scroll, status, footer);
-        resizeHandles.forEach(function (handle) { panel.appendChild(handle); });
+        resizeHandles.forEach(function (handle) {
+            panel.appendChild(handle);
+        });
         document.body.appendChild(wrap);
         document.body.appendChild(panel);
 
@@ -3669,7 +4557,7 @@
             input: input,
             send: send,
             closeBtn: closeBtn,
-            resizeHandles: resizeHandles
+            resizeHandles: resizeHandles,
         };
 
         bindPanelEvents();
@@ -3677,25 +4565,34 @@
     }
 
     function dismissTriggerPeek() {
-        if (els.wrap) els.wrap.classList.remove('is-peek');
+        if (els.wrap) {
+            els.wrap.classList.remove('is-peek');
+        }
     }
 
     // 首次加载：桌面端先让按钮自己滑出来，停在外面；
     // 用户 hover 过再离开之后，才回到正常的小竖条收起态。
     function startTriggerPeek() {
-        if (!els.wrap || state.open) return;
+        if (!els.wrap || state.open) {
+            return;
+        }
         let fine = false;
         try {
-            fine = !!(window.matchMedia &&
-                window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+            fine = !!(
+                window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+            );
         } catch (e) {
             fine = false;
         }
-        if (!fine) return;
+        if (!fine) {
+            return;
+        }
         // 先让浏览器画出收起态，下一帧再加类，滑出才有过渡
         requestAnimationFrame(function () {
             requestAnimationFrame(function () {
-                if (!els.wrap || state.open) return;
+                if (!els.wrap || state.open) {
+                    return;
+                }
                 els.wrap.classList.add('is-peek');
             });
         });
@@ -3708,11 +4605,15 @@
     function resetTriggerScrollState() {
         // 下一次滚动事件只用来记录基准位置，避免把页面恢复的滚动当成滑动方向
         chatTriggerLastY = null;
-        if (els.wrap) els.wrap.classList.remove('is-scroll-hidden');
+        if (els.wrap) {
+            els.wrap.classList.remove('is-scroll-hidden');
+        }
     }
 
     function updateTriggerOnScroll() {
-        if (!els.wrap || state.open) return;
+        if (!els.wrap || state.open) {
+            return;
+        }
         const y = window.scrollY || window.pageYOffset || 0;
 
         if (!isMobile()) {
@@ -3732,7 +4633,9 @@
         }
 
         const delta = y - chatTriggerLastY;
-        if (Math.abs(delta) < 6) return;
+        if (Math.abs(delta) < 6) {
+            return;
+        }
         if (delta > 0) {
             els.wrap.classList.add('is-scroll-hidden');
         } else {
@@ -3743,14 +4646,20 @@
 
     function bindPanelEvents() {
         const tryOpen = function () {
-            try { open(); } catch (e) { /* locked out */ }
+            try {
+                open();
+            } catch (e) {
+                /* locked out */
+            }
         };
         els.tab.addEventListener('click', tryOpen);
         els.trigger.addEventListener('click', tryOpen);
 
         // 首次加载的滑出状态：指针从按钮上离开后，才收回小竖条
         els.trigger.addEventListener('mouseleave', function () {
-            if (els.wrap.classList.contains('is-peek')) dismissTriggerPeek();
+            if (els.wrap.classList.contains('is-peek')) {
+                dismissTriggerPeek();
+            }
         });
 
         els.closeBtn.addEventListener('click', close);
@@ -3762,14 +4671,18 @@
         if (els.composerCancel) {
             els.composerCancel.addEventListener('click', function () {
                 clearComposer(true);
-                if (els.input) els.input.focus();
+                if (els.input) {
+                    els.input.focus();
+                }
             });
         }
 
         els.input.addEventListener('input', updateMentionFromInput);
 
         els.input.addEventListener('keydown', function (e) {
-            if (e.isComposing || e.keyCode === 229) return;
+            if (e.isComposing || e.keyCode === 229) {
+                return;
+            }
 
             const mention = state.mention;
             if (mention.open && mention.items.length) {
@@ -3781,8 +4694,8 @@
                 }
                 if (e.key === 'ArrowUp') {
                     e.preventDefault();
-                    mention.index = (mention.index - 1 + mention.items.length) %
-                        mention.items.length;
+                    mention.index =
+                        (mention.index - 1 + mention.items.length) % mention.items.length;
                     renderMentionList();
                     return;
                 }
@@ -3812,7 +4725,9 @@
 
         // 滚到最顶部自动加载更早的消息/归档；顶部按钮也提供显式入口
         els.scroll.addEventListener('scroll', function () {
-            if (!state.open || state.loadingOlder || state.archiveLoading) return;
+            if (!state.open || state.loadingOlder || state.archiveLoading) {
+                return;
+            }
             if (els.scroll.scrollTop <= 4 && hasOlderHistory()) {
                 loadOlderMessages();
             }
@@ -3828,8 +4743,12 @@
 
         // 点击面板其它区域时收起 @ 候选
         els.panel.addEventListener('mousedown', function (e) {
-            if (e.target === els.input) return;
-            if (els.mentions && els.mentions.contains(e.target)) return;
+            if (e.target === els.input) {
+                return;
+            }
+            if (els.mentions && els.mentions.contains(e.target)) {
+                return;
+            }
             hideMentions();
         });
     }
@@ -3847,14 +4766,20 @@
         });
 
         // 移动端：页面向下滚动时收起聊天按钮，向上滚动时恢复
-        window.addEventListener('scroll', function () {
-            if (chatTriggerScrollTicking) return;
-            chatTriggerScrollTicking = true;
-            requestAnimationFrame(function () {
-                chatTriggerScrollTicking = false;
-                updateTriggerOnScroll();
-            });
-        }, { passive: true });
+        window.addEventListener(
+            'scroll',
+            function () {
+                if (chatTriggerScrollTicking) {
+                    return;
+                }
+                chatTriggerScrollTicking = true;
+                requestAnimationFrame(function () {
+                    chatTriggerScrollTicking = false;
+                    updateTriggerOnScroll();
+                });
+            },
+            { passive: true },
+        );
 
         window.addEventListener('resize', function () {
             chatTriggerLastY = window.scrollY || window.pageYOffset || 0;
@@ -3865,25 +4790,39 @@
 
         document.addEventListener('keydown', function (e) {
             // 输入框里的 Esc 已处理 @ 候选并 preventDefault，避免顺手关掉整个面板
-            if (e.defaultPrevented) return;
-            if (e.key !== 'Escape') return;
+            if (e.defaultPrevented) {
+                return;
+            }
+            if (e.key !== 'Escape') {
+                return;
+            }
             if (state.mention.open) {
                 hideMentions();
                 return;
             }
-            if (state.open) close();
+            if (state.open) {
+                close();
+            }
         });
 
         // 点击面板/候选以外的区域时收起 @ 候选
         document.addEventListener('mousedown', function (e) {
-            if (!state.mention.open) return;
-            if (els.input && e.target === els.input) return;
-            if (els.mentions && els.mentions.contains(e.target)) return;
+            if (!state.mention.open) {
+                return;
+            }
+            if (els.input && e.target === els.input) {
+                return;
+            }
+            if (els.mentions && els.mentions.contains(e.target)) {
+                return;
+            }
             hideMentions();
         });
 
         window.addEventListener('resize', function () {
-            if (!state.open || !els.panel) return;
+            if (!state.open || !els.panel) {
+                return;
+            }
 
             if (isMobile()) {
                 // 切到移动端时清掉桌面拖拽留下的内联位置，交给底部抽屉 CSS
@@ -3894,10 +4833,13 @@
             }
 
             const r = els.panel.getBoundingClientRect();
-            if (els.panel.style.left ||
-                r.left < PANEL_MARGIN || r.top < PANEL_MARGIN ||
+            if (
+                els.panel.style.left ||
+                r.left < PANEL_MARGIN ||
+                r.top < PANEL_MARGIN ||
                 r.right > window.innerWidth - PANEL_MARGIN ||
-                r.bottom > window.innerHeight - PANEL_MARGIN) {
+                r.bottom > window.innerHeight - PANEL_MARGIN
+            ) {
                 applyPanelRect(r.left, r.top, r.width, r.height);
             }
         });
@@ -3912,7 +4854,9 @@
     /* ============================ 启动 ============================ */
     async function main() {
         state.me = mw.config.get('wgUserName') || null;
-        if (!state.me) return;
+        if (!state.me) {
+            return;
+        }
 
         // 入站白名单（fail-closed）：
         //   - 在「入站用户名单」内：继续初始化
@@ -3920,10 +4864,14 @@
         let member = false;
         for (let attempt = 0; attempt < 2; attempt++) {
             member = await enforceMembership();
-            if (member || state.lockedOut) break;
+            if (member || state.lockedOut) {
+                break;
+            }
             await sleep(600);
         }
-        if (!member) return;
+        if (!member) {
+            return;
+        }
 
         // 严格黑名单（fail-closed）：
         //   - 命中：完全不挂载任何 DOM
@@ -3931,17 +4879,22 @@
         let ok = false;
         for (let attempt = 0; attempt < 2; attempt++) {
             ok = await enforceBlacklist();
-            if (ok || state.lockedOut) break;
+            if (ok || state.lockedOut) {
+                break;
+            }
             await sleep(600);
         }
-        if (!ok) return;
+        if (!ok) {
+            return;
+        }
         state.userSet.add(state.me);
 
-        if (!document.body) return;
+        if (!document.body) {
+            return;
+        }
 
         const groups = mw.config.get('wgUserGroups') || [];
-        state.isAdmin = groups.indexOf('sysop') !== -1 ||
-            groups.indexOf('interface-admin') !== -1;
+        state.isAdmin = groups.indexOf('sysop') !== -1 || groups.indexOf('interface-admin') !== -1;
 
         loadAvatarCache();
         readArchiveStamp();
@@ -3964,14 +4917,21 @@
         // 他人等级需要拉贡献统计，每轮限 LEVEL_MAX_USERS_PER_ROUND 个；
         // 定时处理本轮被推迟的用户，避免他们一直停在旧值。
         setInterval(function () {
-            if (state.open) decorateUsers();
+            if (state.open) {
+                decorateUsers();
+            }
         }, 60000);
         // 每 30 分钟重新读一次已发布的等级快照，拾取用户当天更新后的等级；
         // 面板关着也清掉 fresh，下次打开时再算。
-        setInterval(function () {
-            state.levelFresh.clear();
-            if (state.open) decorateUsers();
-        }, 30 * 60 * 1000);
+        setInterval(
+            function () {
+                state.levelFresh.clear();
+                if (state.open) {
+                    decorateUsers();
+                }
+            },
+            30 * 60 * 1000,
+        );
         // 头像文件名不变，换头像后必须换 URL 才能绕过浏览器缓存。
         // 每 10 分钟换一次缓存戳；下一轮渲染会用新 URL 重新拉取。
         setInterval(function () {
@@ -3983,26 +4943,33 @@
             Object.keys(state.avatarImgFailCount).forEach(function (n) {
                 delete state.avatarImgFailCount[n];
             });
-            if (state.open) scheduleRender();
+            if (state.open) {
+                scheduleRender();
+            }
         }, CONFIG.AVATAR_REFRESH_MS);
     }
 
     function start() {
-        if (typeof mw === 'undefined') return;
-        const ready = (mw.loader && mw.loader.using)
-            ? mw.loader.using([
-                'mediawiki.util',
-                'mediawiki.api',
-                'mediawiki.user',
-                'mediawiki.storage',
-                'mediawiki.Title'
-            ])
-            : Promise.resolve();
-        ready.then(function () {
-            return main();
-        }).catch(function () {
-            // 任何初始化失败都不应影响页面其它脚本
-        });
+        if (typeof mw === 'undefined') {
+            return;
+        }
+        const ready =
+            mw.loader && mw.loader.using
+                ? mw.loader.using([
+                      'mediawiki.util',
+                      'mediawiki.api',
+                      'mediawiki.user',
+                      'mediawiki.storage',
+                      'mediawiki.Title',
+                  ])
+                : Promise.resolve();
+        ready
+            .then(function () {
+                return main();
+            })
+            .catch(function () {
+                // 任何初始化失败都不应影响页面其它脚本
+            });
     }
 
     if (document.readyState === 'loading') {

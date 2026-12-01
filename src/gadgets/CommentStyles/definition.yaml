@@ -6,4 +6,4 @@ rights: []
 dependencies: []
 enable: true
 files:
-  - Gadget-CommentStyles.js
+    - Gadget-CommentStyles.js

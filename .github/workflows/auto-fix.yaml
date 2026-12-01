@@ -1,0 +1,43 @@
+name: 'Auto Fix'
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    actions: write
+
+concurrency:
+    group: auto-fix-main
+    cancel-in-progress: false
+
+jobs:
+    auto-fix:
+        name: Auto Fix
+        if: github.actor != 'github-actions[bot]'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+              with:
+                  ref: main
+                  persist-credentials: false
+            - uses: pnpm/action-setup@v4
+            - name: Set Node Version
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 24.x
+                  cache: pnpm
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Run oxlint autofix
+              continue-on-error: true
+              run: pnpm run lint:fix
+            - name: Run oxfmt
+              run: pnpm run fmt
+            - name: Commit fixes and dispatch CI
+              run: pnpm exec tsx scripts/ci/auto-fix.ts
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

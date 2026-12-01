@@ -1845,12 +1845,12 @@ a[title='创建新子页面']::before {
     --mwheaderbg: linear-gradient(45deg, #2a3d71, #0e1a40, #2a3d71);
 }
 :root {
-    --utgwindow: #FAFAFA;
-    --utgheader: #F5F5F5;
-    --mwheaderbg: linear-gradient(45deg, #F5F5F5, #F0F0F0, #F5F5F5);
+    --utgwindow: #fafafa;
+    --utgheader: #f5f5f5;
+    --mwheaderbg: linear-gradient(45deg, #f5f5f5, #f0f0f0, #f5f5f5);
     --utgwindow-img: none;
-	--color-neutral:--color-base !important;
-	--width-page-aside: minmax(240px,280px);
+    --color-neutral: --color-base !important;
+    --width-page-aside: minmax(240px, 280px);
 }
 .mw-header {
     background: var(--mwheaderbg);
@@ -1864,10 +1864,10 @@ a[title='创建新子页面']::before {
     margin-bottom: 1.5rem !important;
     box-shadow: 0px 0px 1.5px 3.5px #00000026 !important;
 }
-.citizen-page-aside-enabled .citizen-body-container{
+.citizen-page-aside-enabled .citizen-body-container {
     grid-template-areas:
-       'content aside'
-       'footer aside';
+        'content aside'
+        'footer aside';
 }
 .citizen-body-container {
     border-radius: 0.5rem !important;
@@ -1894,8 +1894,8 @@ a[title='创建新子页面']::before {
     border-radius: 0;
 }
 .citizen-page-footer {
-    padding-bottom:15px !important;
-    padding-left:30px !important;
+    padding-bottom: 15px !important;
+    padding-left: 30px !important;
 }
 .citizen-footer {
     margin: 2rem 0 0 !important;
@@ -1910,15 +1910,15 @@ a[title='创建新子页面']::before {
     }
 }
 @media screen and (max-width: 1119.98px) {
-.citizen-page-aside {
-    background: #0000;
-}
+    .citizen-page-aside {
+        background: #0000;
+    }
 }
 @media screen and (width >= 1080px) {
     .citizen-page-aside .citizen-toc {
         top: 0;
     }
-	.citizen-page-aside .citizen-toc .citizen-dropdown-details[open] + .citizen-menu__card {
+    .citizen-page-aside .citizen-toc .citizen-dropdown-details[open] + .citizen-menu__card {
         pointer-events: auto;
         bottom: 0;
         left: 0;
@@ -1928,18 +1928,18 @@ a[title='创建新子页面']::before {
 @media (max-width: 1120px) {
     .citizen-page-aside {
         padding: 0 !important;
-	}
-	.citizen-body-container {
-		gap: 0 !important;
-	}
-	.citizen-body {
-    	padding: 15px 30px 15px 30px !important;
-	}
+    }
+    .citizen-body-container {
+        gap: 0 !important;
+    }
+    .citizen-body {
+        padding: 15px 30px 15px 30px !important;
+    }
 }
 
 .cs-comments {
     box-shadow: none;
-	border-radius: 10px !important;
+    border-radius: 10px !important;
 }
 
 /* 这个垃圾皮肤真是什么都敢用 */
@@ -1948,13 +1948,13 @@ a[title='创建新子页面']::before {
  * 用 sRGB rgba 硬编码作为最终兜底
  * ========================================================== */
 @supports not (color: color-mix(in srgb, black, white)) {
-  :where(:root.citizen-v4) {
-    /* oklch(12% 0.01 H / A) 的 sRGB 近似：极暗近黑，A 保留 */
-    --box-shadow-color-alpha-base: rgba(0, 0, 0, var(--shadow-opacity));
+    :where(:root.citizen-v4) {
+        /* oklch(12% 0.01 H / A) 的 sRGB 近似：极暗近黑，A 保留 */
+        --box-shadow-color-alpha-base: rgba(0, 0, 0, var(--shadow-opacity));
 
-    /* color-mix(in oklch, neutral-50 65%, transparent) 的 sRGB 近似 */
-    --background-color-backdrop-light: rgba(248, 249, 250, var(--backdrop-opacity));
-  }
+        /* color-mix(in oklch, neutral-50 65%, transparent) 的 sRGB 近似 */
+        --background-color-backdrop-light: rgba(248, 249, 250, var(--backdrop-opacity));
+    }
 }
 
 /* ==========================================================
@@ -1962,125 +1962,131 @@ a[title='创建新子页面']::before {
  * 用 sRGB color-mix 作为中间精度降级（不含 oklch）
  * ========================================================== */
 @supports not (color: light-dark(black, white)) {
-  :where(:root.citizen-v4) {
-    --outline-color-progressive--focus: var(--color-primary-700);
+    :where(:root.citizen-v4) {
+        --outline-color-progressive--focus: var(--color-primary-700);
 
-    /* ---- syntax ---- */
-    --color-syntax-red: #a90c2d;
-    --color-syntax-orange: #973906;
-    --color-syntax-yellow: #7e4f0c;
-    --color-syntax-green: #296c1a;
-    --color-syntax-cyan: #0c676d;
-    --color-syntax-blue: #0d4dca;
-    --color-syntax-paleblue: #425f71;
-    --color-syntax-purple: #6d24c6;
-    --color-syntax-brown: #715440;
-    --color-syntax-pink: #8d3077;
-    --color-syntax-violet: #485595;
-    --color-syntax-gray: #585a66;
+        /* ---- syntax ---- */
+        --color-syntax-red: #a90c2d;
+        --color-syntax-orange: #973906;
+        --color-syntax-yellow: #7e4f0c;
+        --color-syntax-green: #296c1a;
+        --color-syntax-cyan: #0c676d;
+        --color-syntax-blue: #0d4dca;
+        --color-syntax-paleblue: #425f71;
+        --color-syntax-purple: #6d24c6;
+        --color-syntax-brown: #715440;
+        --color-syntax-pink: #8d3077;
+        --color-syntax-violet: #485595;
+        --color-syntax-gray: #585a66;
 
-    /* ---- surface ---- */
-    --color-surface-0: var(--color-white);
-    --color-surface-1: var(--color-neutral-50);
-    --color-surface-1--hover: var(--color-neutral-100);
-    --color-surface-1--active: var(--color-neutral-200);
-    --color-surface-2: var(--color-neutral-100);
-    --color-surface-2--hover: var(--color-neutral-200);
-    --color-surface-2--active: var(--color-neutral-300);
-    --color-surface-3: var(--color-neutral-200);
-    --color-surface-4: var(--color-neutral-300);
+        /* ---- surface ---- */
+        --color-surface-0: var(--color-white);
+        --color-surface-1: var(--color-neutral-50);
+        --color-surface-1--hover: var(--color-neutral-100);
+        --color-surface-1--active: var(--color-neutral-200);
+        --color-surface-2: var(--color-neutral-100);
+        --color-surface-2--hover: var(--color-neutral-200);
+        --color-surface-2--active: var(--color-neutral-300);
+        --color-surface-3: var(--color-neutral-200);
+        --color-surface-4: var(--color-neutral-300);
 
-    /* ---- box shadow：sRGB color-mix 中间降级 ---- */
-    /* 若此浏览器也不支持 color-mix，则本声明被丢弃，层级 1 的 rgba 保留 */
-    --box-shadow-color-alpha-base:
-      color-mix(in srgb, black calc(var(--shadow-opacity) * 100%), transparent);
+        /* ---- box shadow：sRGB color-mix 中间降级 ---- */
+        /* 若此浏览器也不支持 color-mix，则本声明被丢弃，层级 1 的 rgba 保留 */
+        --box-shadow-color-alpha-base: color-mix(
+            in srgb,
+            black calc(var(--shadow-opacity) * 100%),
+            transparent
+        );
 
-    /* ---- color base ---- */
-    --color-base: var(--color-neutral-900);
-    --color-base--hover: var(--color-neutral-700);
-    --color-base--subtle: var(--color-neutral-600);
-    --color-emphasized: var(--color-neutral-1000);
-    --color-subtle: var(--color-neutral-600);
-    --color-placeholder: var(--color-neutral-500);
-    --color-disabled: var(--color-neutral-400);
-    --color-disabled-emphasized: var(--color-neutral-400);
-    --color-neutral: var(--color-neutral-700);
-    --color-notice: var(--color-neutral-700);
-    --color-inverted: var(--color-white);
-    --color-progressive: var(--color-primary-700);
-    --color-progressive--hover: var(--color-primary-800);
-    --color-progressive--active: var(--color-primary-900);
-    --color-destructive: var(--color-red-700);
-    --color-destructive--hover: var(--color-red-800);
-    --color-destructive--active: var(--color-red-900);
-    --color-warning: var(--color-yellow-700);
-    --color-success: var(--color-green-700);
-    --color-icon-progressive: var(--color-primary-700);
+        /* ---- color base ---- */
+        --color-base: var(--color-neutral-900);
+        --color-base--hover: var(--color-neutral-700);
+        --color-base--subtle: var(--color-neutral-600);
+        --color-emphasized: var(--color-neutral-1000);
+        --color-subtle: var(--color-neutral-600);
+        --color-placeholder: var(--color-neutral-500);
+        --color-disabled: var(--color-neutral-400);
+        --color-disabled-emphasized: var(--color-neutral-400);
+        --color-neutral: var(--color-neutral-700);
+        --color-notice: var(--color-neutral-700);
+        --color-inverted: var(--color-white);
+        --color-progressive: var(--color-primary-700);
+        --color-progressive--hover: var(--color-primary-800);
+        --color-progressive--active: var(--color-primary-900);
+        --color-destructive: var(--color-red-700);
+        --color-destructive--hover: var(--color-red-800);
+        --color-destructive--active: var(--color-red-900);
+        --color-warning: var(--color-yellow-700);
+        --color-success: var(--color-green-700);
+        --color-icon-progressive: var(--color-primary-700);
 
-    /* ---- border ---- */
-    --border-color-base: var(--color-gray-200);
-    --border-color-emphasized: var(--color-gray-900);
-    --border-color-subtle: var(--color-gray-100);
-    --border-color-muted: var(--color-gray-50);
-    --border-color-interactive: var(--color-gray-300);
-    --border-color-interactive--hover: var(--color-gray-400);
-    --border-color-interactive--active: var(--color-gray-500);
-    --border-color-disabled: var(--color-gray-100);
-    --border-color-divider: var(--color-gray-200);
-    --border-color-inverted: var(--color-white);
-    --border-color-progressive: var(--color-primary-700);
-    --border-color-progressive--hover: var(--color-primary-800);
-    --border-color-progressive--active: var(--color-primary-900);
-    --border-color-progressive--focus: var(--color-primary-700);
-    --border-color-error: var(--color-red-100);
-    --border-color-error--hover: var(--color-red-200);
-    --border-color-error--active: var(--color-red-300);
-    --border-color-warning: var(--color-yellow-100);
-    --border-color-warning--hover: var(--color-yellow-200);
-    --border-color-warning--active: var(--color-yellow-300);
-    --border-color-success: var(--color-green-100);
-    --border-color-destructive: var(--color-red-100);
-    --border-color-destructive--hover: var(--color-red-200);
-    --border-color-destructive--active: var(--color-red-300);
-    --border-color-destructive--focus: var(--color-primary-700);
+        /* ---- border ---- */
+        --border-color-base: var(--color-gray-200);
+        --border-color-emphasized: var(--color-gray-900);
+        --border-color-subtle: var(--color-gray-100);
+        --border-color-muted: var(--color-gray-50);
+        --border-color-interactive: var(--color-gray-300);
+        --border-color-interactive--hover: var(--color-gray-400);
+        --border-color-interactive--active: var(--color-gray-500);
+        --border-color-disabled: var(--color-gray-100);
+        --border-color-divider: var(--color-gray-200);
+        --border-color-inverted: var(--color-white);
+        --border-color-progressive: var(--color-primary-700);
+        --border-color-progressive--hover: var(--color-primary-800);
+        --border-color-progressive--active: var(--color-primary-900);
+        --border-color-progressive--focus: var(--color-primary-700);
+        --border-color-error: var(--color-red-100);
+        --border-color-error--hover: var(--color-red-200);
+        --border-color-error--active: var(--color-red-300);
+        --border-color-warning: var(--color-yellow-100);
+        --border-color-warning--hover: var(--color-yellow-200);
+        --border-color-warning--active: var(--color-yellow-300);
+        --border-color-success: var(--color-green-100);
+        --border-color-destructive: var(--color-red-100);
+        --border-color-destructive--hover: var(--color-red-200);
+        --border-color-destructive--active: var(--color-red-300);
+        --border-color-destructive--focus: var(--color-primary-700);
 
-    /* ---- background ---- */
-    --background-color-base: var(--color-white);
-    --background-color-neutral: var(--color-neutral-100);
-    --background-color-neutral-subtle: var(--color-neutral-50);
-    --background-color-interactive: var(--color-neutral-100);
-    --background-color-interactive--hover: var(--color-neutral-200);
-    --background-color-interactive--active: var(--color-neutral-300);
-    --background-color-interactive-subtle: var(--color-neutral-50);
-    --background-color-interactive-subtle--hover: var(--color-neutral-100);
-    --background-color-interactive-subtle--active: var(--color-neutral-200);
-    --background-color-disabled: var(--color-neutral-200);
-    --background-color-disabled-subtle: var(--color-neutral-100);
-    --background-color-notice-subtle: var(--color-neutral-100);
-    --background-color-inverted: var(--color-neutral-1000);
-    --background-color-icon: rgba(0, 0, 0, var(--opacity-icon-base));
-    --background-color-icon--hover: rgba(0, 0, 0, var(--opacity-icon-base--hover));
-    --background-color-icon--active: rgba(0, 0, 0, var(--opacity-icon-base--active));
-    --background-color-progressive--focus: var(--color-primary-700);
-    --background-color-destructive--focus: var(--color-primary-700);
-    --background-color-progressive-subtle: var(--color-primary-50);
-    --background-color-progressive-subtle--hover: var(--color-primary-100);
-    --background-color-progressive-subtle--active: var(--color-primary-200);
-    --background-color-destructive-subtle: var(--color-red-50);
-    --background-color-destructive-subtle--hover: var(--color-red-100);
-    --background-color-destructive-subtle--active: var(--color-red-200);
-    --background-color-error-subtle: var(--color-red-50);
-    --background-color-error-subtle--hover: var(--color-red-100);
-    --background-color-error-subtle--active: var(--color-red-200);
-    --background-color-warning-subtle: var(--color-yellow-50);
-    --background-color-success-subtle: var(--color-green-50);
-    --background-color-target-text: var(--color-orange-50);
-    --background-color-button-quiet--hover: rgba(0, 24, 73, 0.027);
-    --background-color-button-quiet--active: rgba(0, 24, 73, 0.082);
+        /* ---- background ---- */
+        --background-color-base: var(--color-white);
+        --background-color-neutral: var(--color-neutral-100);
+        --background-color-neutral-subtle: var(--color-neutral-50);
+        --background-color-interactive: var(--color-neutral-100);
+        --background-color-interactive--hover: var(--color-neutral-200);
+        --background-color-interactive--active: var(--color-neutral-300);
+        --background-color-interactive-subtle: var(--color-neutral-50);
+        --background-color-interactive-subtle--hover: var(--color-neutral-100);
+        --background-color-interactive-subtle--active: var(--color-neutral-200);
+        --background-color-disabled: var(--color-neutral-200);
+        --background-color-disabled-subtle: var(--color-neutral-100);
+        --background-color-notice-subtle: var(--color-neutral-100);
+        --background-color-inverted: var(--color-neutral-1000);
+        --background-color-icon: rgba(0, 0, 0, var(--opacity-icon-base));
+        --background-color-icon--hover: rgba(0, 0, 0, var(--opacity-icon-base--hover));
+        --background-color-icon--active: rgba(0, 0, 0, var(--opacity-icon-base--active));
+        --background-color-progressive--focus: var(--color-primary-700);
+        --background-color-destructive--focus: var(--color-primary-700);
+        --background-color-progressive-subtle: var(--color-primary-50);
+        --background-color-progressive-subtle--hover: var(--color-primary-100);
+        --background-color-progressive-subtle--active: var(--color-primary-200);
+        --background-color-destructive-subtle: var(--color-red-50);
+        --background-color-destructive-subtle--hover: var(--color-red-100);
+        --background-color-destructive-subtle--active: var(--color-red-200);
+        --background-color-error-subtle: var(--color-red-50);
+        --background-color-error-subtle--hover: var(--color-red-100);
+        --background-color-error-subtle--active: var(--color-red-200);
+        --background-color-warning-subtle: var(--color-yellow-50);
+        --background-color-success-subtle: var(--color-green-50);
+        --background-color-target-text: var(--color-orange-50);
+        --background-color-button-quiet--hover: rgba(0, 24, 73, 0.027);
+        --background-color-button-quiet--active: rgba(0, 24, 73, 0.082);
 
-    /* backdrop：sRGB color-mix 中间降级 */
-    /* 若 color-mix 不支持，本声明被丢弃，层级 1 的 rgba 保留 */
-    --background-color-backdrop-light:
-      color-mix(in srgb, var(--color-neutral-50) calc(var(--backdrop-opacity) * 100%), transparent);
-  }
+        /* backdrop：sRGB color-mix 中间降级 */
+        /* 若 color-mix 不支持，本声明被丢弃，层级 1 的 rgba 保留 */
+        --background-color-backdrop-light: color-mix(
+            in srgb,
+            var(--color-neutral-50) calc(var(--backdrop-opacity) * 100%),
+            transparent
+        );
+    }
 }

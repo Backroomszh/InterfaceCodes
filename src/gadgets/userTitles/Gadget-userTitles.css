@@ -10,7 +10,7 @@
     position: relative !important;
     overflow: hidden !important;
     z-index: 1 !important;
-    font-family: "Noto Serif SC", "Songti SC", serif !important;
+    font-family: 'Noto Serif SC', 'Songti SC', serif !important;
     text-shadow: 0 1px 1px rgb(0 0 0) !important;
 }
 
@@ -18,7 +18,8 @@
     content: '' !important;
     position: absolute !important;
     inset: 0 !important;
-    background: url('https://static.wikitide.net/backroomszhwiki/6/61/%E5%90%8E%E5%AE%A4%E5%A4%A7%E7%94%B5%E5%BD%B1%E7%AB%9E%E8%B5%9B%E5%A4%B4%E8%A1%94%E6%A0%B7%E5%BC%8F.png') center / contain no-repeat !important;
+    background: url('https://static.wikitide.net/backroomszhwiki/6/61/%E5%90%8E%E5%AE%A4%E5%A4%A7%E7%94%B5%E5%BD%B1%E7%AB%9E%E8%B5%9B%E5%A4%B4%E8%A1%94%E6%A0%B7%E5%BC%8F.png')
+        center / contain no-repeat !important;
     pointer-events: none !important;
     z-index: -1 !important;
     opacity: 0.5 !important;
@@ -41,6 +42,10 @@
 }
 
 @keyframes flowBackground {
-    from { background-position: 0 0; }
-    to   { background-position: -200px 0; }
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: -200px 0;
+    }
 }

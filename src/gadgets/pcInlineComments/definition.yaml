@@ -9,7 +9,7 @@ dependencies:
     - mediawiki.notification
 skins: []
 actions: []
-namespaces: 
+namespaces:
     - 0
 peers: []
 package: false

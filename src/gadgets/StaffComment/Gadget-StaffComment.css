@@ -8,18 +8,18 @@
     overflow: visible !important;
 }
 .cs-stream .cs-comment.staff-mode-comment::before {
-    content: "职员贴" !important;
-    position: absolute!important;
-    top: -14px!important;
-    left: 16px!important;
-    font-size: 16px!important;
-    font-weight: bold!important;
-    color: #ffffff!important;
-    background: linear-gradient(135deg, #4a90d9, #357abd)!important;
-    padding: 4px 12px!important;
-    border-radius: 5px!important;
+    content: '职员贴' !important;
+    position: absolute !important;
+    top: -14px !important;
+    left: 16px !important;
+    font-size: 16px !important;
+    font-weight: bold !important;
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #4a90d9, #357abd) !important;
+    padding: 4px 12px !important;
+    border-radius: 5px !important;
     z-index: 2;
-    letter-spacing: 1px!important;
+    letter-spacing: 1px !important;
 }
 .cs-stream .cs-comment.staff-mode-comment .cs-comment-author a {
     color: #357abd !important;
@@ -85,6 +85,7 @@
     background-color: #0000 !important;
     --filter-invert: none !important;
 }
-.cs-stream .cs-comment.staff-mode-comment .cs-vote-up-count, .cs-vote-down-count {
+.cs-stream .cs-comment.staff-mode-comment .cs-vote-up-count,
+.cs-vote-down-count {
     color: #000 !important;
 }

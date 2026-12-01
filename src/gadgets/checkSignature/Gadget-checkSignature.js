@@ -16,7 +16,6 @@
     /**
      * @type {Record<number, string[]>}
      */
-    /* eslint-disable quotes */
     var rTitles = {
         0: [
             '^Steward requests/(?!header|Archive)',

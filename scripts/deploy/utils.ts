@@ -18,7 +18,8 @@ const sourcePathFor = (file: string): Array<string> => {
             'src/gadgets/Gadgets-definition-list.yaml',
             ...FastGlob.sync('src/gadgets/*/definition.yaml').map(path =>
                 path.replaceAll(sep, '/'),
-            ),        ];
+            ),
+        ];
     }
 
     const sourceRel = rel;

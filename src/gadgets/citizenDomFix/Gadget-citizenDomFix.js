@@ -7,7 +7,7 @@
  *
  * 目标节点均由服务端直接输出，DOMContentLoaded 后改写一次即可。
  */
-( function () {
+(function () {
     'use strict';
 
     const RECENT_CHANGES_HREF =
@@ -26,19 +26,19 @@
 
     /** 对配置中的每个选择器写入目标 href（幂等） */
     function patchLinks() {
-        for ( const { selector, href } of PATCHES ) {
-            document.querySelectorAll( selector ).forEach( ( link ) => {
-                if ( link.getAttribute( 'href' ) !== href ) {
-                    link.setAttribute( 'href', href );
+        for (const { selector, href } of PATCHES) {
+            document.querySelectorAll(selector).forEach(link => {
+                if (link.getAttribute('href') !== href) {
+                    link.setAttribute('href', href);
                 }
-            } );
+            });
         }
     }
 
     // ---- 入口 ----
-    if ( document.readyState === 'loading' ) {
-        document.addEventListener( 'DOMContentLoaded', patchLinks, { once: true } );
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', patchLinks, { once: true });
     } else {
         patchLinks();
     }
-}() );
+})();

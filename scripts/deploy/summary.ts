@@ -50,9 +50,7 @@ const truncateMessage = (message: string): string => {
 };
 
 const formatSummary = ({ subject, author, coAuthors }: GitInfo): string => {
-    const coAuthorPart = coAuthors.length
-        ? `, Co-authored-by: ${coAuthors.join(', ')}`
-        : '';
+    const coAuthorPart = coAuthors.length ? `, Co-authored-by: ${coAuthors.join(', ')}` : '';
     return `Git commit: ${truncateMessage(subject)}, authored by ${author}${coAuthorPart}`;
 };
 

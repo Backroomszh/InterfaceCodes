@@ -41,19 +41,16 @@ const deploy = async () => {
         await bot.save(title, entry.content, summary, { bot: true, tags: 'Bot' });
     });
 
-    const deploymentSourcePaths = Object.values(deployment).flatMap(({ sourcePaths }) => sourcePaths);
+    const deploymentSourcePaths = Object.values(deployment).flatMap(
+        ({ sourcePaths }) => sourcePaths,
+    );
     const deploymentSummary = deploymentSourcePaths.length
         ? formatSummary(getGitInfo([...new Set(deploymentSourcePaths)]))
         : 'Git deployment metadata update';
-    await bot.save(
-        'MediaWiki:Deployment.json',
-        JSON.stringify(currentHashes),
-        deploymentSummary,
-        {
-            bot: true,
-            tags: 'Bot',
-        },
-    );
+    await bot.save('MediaWiki:Deployment.json', JSON.stringify(currentHashes), deploymentSummary, {
+        bot: true,
+        tags: 'Bot',
+    });
 };
 
 export { deploy };

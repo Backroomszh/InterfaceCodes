@@ -102,9 +102,13 @@ pnpm install
 
 CI/CD 通过 GitHub Actions 自动执行：向 `main` 分支推送时触发 `pnpm run deploy`，凭据通过仓库 Secrets 注入。
 
+推送后还会触发 Auto Fix 工作流：先运行 `oxlint --fix` 与 `oxfmt`，有改动时通过 Octokit 提交回 `main`，随后触发 CI 工作流执行 lint 与格式检查。PR 同样会触发 CI；依赖更新由 Dependabot 每周提交 PR。
+
 ## 辅助命令
 
 ```bash
-pnpm run fmt          # 格式化代码（oxfmt）
-pnpm run lint:dev     # ESLint 检查 scripts 目录
+pnpm run lint          # oxlint 检查
+pnpm run lint:fix      # oxlint 自动修复
+pnpm run fmt           # 格式化代码（oxfmt）
+pnpm run fmt:check     # 检查格式
 ```

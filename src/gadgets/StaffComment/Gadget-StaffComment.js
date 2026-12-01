@@ -13,11 +13,18 @@
 
     /* ---------- 加载站务名单 ---------- */
     function loadStaff() {
-        if (staffCache) return Promise.resolve(staffCache);
-        var url = mw.config.get('wgScriptPath') + '/index.php?title=' +
-                  encodeURIComponent(STAFF_PAGE) + '&action=raw';
+        if (staffCache) {
+            return Promise.resolve(staffCache);
+        }
+        var url =
+            mw.config.get('wgScriptPath') +
+            '/index.php?title=' +
+            encodeURIComponent(STAFF_PAGE) +
+            '&action=raw';
         return fetch(url, { credentials: 'same-origin' })
-            .then(function (r) { return r.text(); })
+            .then(function (r) {
+                return r.text();
+            })
             .then(function (text) {
                 try {
                     staffCache = JSON.parse(text);
@@ -35,22 +42,36 @@
 
     /* ---------- 给站务的工作评论套上专属类 ---------- */
     function applyStaffStyles(config) {
-        if (!config || !config.staff) return;
+        if (!config || !config.staff) {
+            return;
+        }
 
         var staffSet = {};
-        config.staff.forEach(function (name) { staffSet[name] = true; });
+        config.staff.forEach(function (name) {
+            staffSet[name] = true;
+        });
 
         document.querySelectorAll('.cs-comment').forEach(function (comment) {
-            if (comment.dataset.staffStyled) return;
+            if (comment.dataset.staffStyled) {
+                return;
+            }
 
             var link = comment.querySelector('.cs-comment-author a');
-            if (!link) return;
+            if (!link) {
+                return;
+            }
 
-            var m = (link.getAttribute('href') || '').match(/\/User:([^\/]+)/);
-            if (!m) return;
+            var m = (link.getAttribute('href') || '').match(/\/User:([^/]+)/);
+            if (!m) {
+                return;
+            }
 
             var name;
-            try { name = decodeURIComponent(m[1]); } catch (e) { name = m[1]; }
+            try {
+                name = decodeURIComponent(m[1]);
+            } catch (e) {
+                name = m[1];
+            }
 
             // 非站务成员跳过
             if (!staffSet[name]) {
@@ -59,7 +80,9 @@
             }
 
             var body = comment.querySelector('.cs-comment-body');
-            if (!body) return;
+            if (!body) {
+                return;
+            }
 
             // 检查是否含 .staff-trigger 元素
             if (body.querySelector('.staff-trigger')) {
@@ -74,15 +97,19 @@
     function observePage(fn) {
         var timer = null;
         function debounced() {
-            if (timer) clearTimeout(timer);
+            if (timer) {
+                clearTimeout(timer);
+            }
             timer = setTimeout(fn, 200);
         }
         try {
             new MutationObserver(debounced).observe(document.body, {
                 childList: true,
-                subtree: true
+                subtree: true,
             });
-        } catch (e) { /* 静默失败 */ }
+        } catch (e) {
+            /* 静默失败 */
+        }
     }
 
     /* ---------- 初始化 ---------- */
@@ -91,10 +118,16 @@
             loadStaff().then(function (config) {
                 try {
                     applyStaffStyles(config);
-                    observePage(function () { applyStaffStyles(config); });
-                } catch (e) { /* 静默失败 */ }
+                    observePage(function () {
+                        applyStaffStyles(config);
+                    });
+                } catch (e) {
+                    /* 静默失败 */
+                }
             });
-        } catch (e) { /* 静默失败 */ }
+        } catch (e) {
+            /* 静默失败 */
+        }
     }
 
     if (document.readyState === 'loading') {

@@ -57,7 +57,6 @@ mw.hook('wikipage.content').add(function () {
     });
 });
 
-
 mw.loader.load(
     'https://wiki.backroomszh.org/w/index.php?title=MediaWiki:Audio.js&action=raw&ctype=text/javascript',
 ); //Import audio script
@@ -329,9 +328,8 @@ $(document).ready(function () {
  * 编辑权限交给 MediaWiki 命名空间保护，客户端只做前缀/格式校验。
  * 不强制也不剥离 .js 后缀：XXX 是什么，就加载 MediaWiki:CustomScripts-XXX。
  */
-"use strict";
 (function () {
-    var PREFIX = "MediaWiki:CustomScripts-";
+    var PREFIX = 'MediaWiki:CustomScripts-';
 
     var loaded = Object.create(null);
     var failed = Object.create(null);
@@ -344,16 +342,22 @@ $(document).ready(function () {
     // 返回规范标题 MediaWiki:CustomScripts-XXX，或 null 表示非法
     // 后缀（如 .js）原样保留，不做强制或剥离；中文等 Unicode 名称允许
     function normalizeName(raw) {
-        if (raw == null) return null;
-        var s = String(raw).replace(/_/g, " ").replace(/\s+/g, " ").trim();
-        if (!s) return null;
+        if (raw == null) {
+            return null;
+        }
+        var s = String(raw).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!s) {
+            return null;
+        }
 
         // 去掉可能的 MediaWiki: 前缀（不区分大小写）
-        s = s.replace(/^MediaWiki\s*:\s*/i, "");
+        s = s.replace(/^MediaWiki\s*:\s*/i, '');
         // 去掉可能的 CustomScripts- 前缀
-        s = s.replace(/^CustomScripts\s*-\s*/i, "");
+        s = s.replace(/^CustomScripts\s*-\s*/i, '');
         s = s.trim();
-        if (!s) return null;
+        if (!s) {
+            return null;
+        }
 
         // 用 mw.Title 判断标题合法性（支持 Unicode、空格、下划线等）
         var title;
@@ -362,57 +366,84 @@ $(document).ready(function () {
         } catch (e) {
             return null;
         }
-        if (!title) return null;
-        if (title.getNamespaceId() !== 8) return null;                    // 必须是 MediaWiki 命名空间
-        if (!/^CustomScripts-/.test(title.getMainText())) return null;    // 必须带前缀
+        if (!title) {
+            return null;
+        }
+        if (title.getNamespaceId() !== 8) {
+            return null;
+        } // 必须是 MediaWiki 命名空间
+        if (!/^CustomScripts-/.test(title.getMainText())) {
+            return null;
+        } // 必须带前缀
         // 禁止 CustomScripts-. / CustomScripts-.. 这种纯点后缀
-        if (/^\.+$/.test(title.getMainText().slice("CustomScripts-".length))) return null;
+        if (/^\.+$/.test(title.getMainText().slice('CustomScripts-'.length))) {
+            return null;
+        }
 
         return title.getPrefixedText();
     }
 
     function fetchCode(title) {
-        return api.get({
-            action: "query",
-            prop: "revisions",
-            rvprop: "content",
-            rvslots: "main",
-            rvlimit: 1,
-            titles: title,
-            formatversion: 2,
-            errorformat: "plaintext"
-        }).then(function (data) {
-            var page = data.query && data.query.pages && data.query.pages[0];
-            if (!page) throw new Error("API 未返回任何页面");
-            if (page.invalid) throw new Error("页面名无效：" + page.invalid);
-            if (page.missing) throw new Error("页面不存在：" + title);
-            var slot = page.revisions && page.revisions[0] &&
-                       page.revisions[0].slots && page.revisions[0].slots.main;
-            if (!slot || typeof slot.content !== "string") {
-                throw new Error("无法读取源码：" + title);
-            }
-            return slot.content;
-        });
+        return api
+            .get({
+                action: 'query',
+                prop: 'revisions',
+                rvprop: 'content',
+                rvslots: 'main',
+                rvlimit: 1,
+                titles: title,
+                formatversion: 2,
+                errorformat: 'plaintext',
+            })
+            .then(function (data) {
+                var page = data.query && data.query.pages && data.query.pages[0];
+                if (!page) {
+                    throw new Error('API 未返回任何页面');
+                }
+                if (page.invalid) {
+                    throw new Error('页面名无效：' + page.invalid);
+                }
+                if (page.missing) {
+                    throw new Error('页面不存在：' + title);
+                }
+                var slot =
+                    page.revisions &&
+                    page.revisions[0] &&
+                    page.revisions[0].slots &&
+                    page.revisions[0].slots.main;
+                if (!slot || typeof slot.content !== 'string') {
+                    throw new Error('无法读取源码：' + title);
+                }
+                return slot.content;
+            });
     }
 
     function runCode(title, code) {
         var url = mw.util.getUrl(title);
-        (0, eval)(code + "\n//# sourceURL=" + url + "\n");
+        // oxlint-disable-next-line no-eval -- 需要执行从站点加载的脚本
+        (0, eval)(code + '\n//# sourceURL=' + url + '\n');
     }
 
     function loadScript(title) {
-        if (loaded[title] || failed[title]) return Promise.resolve(title);
+        if (loaded[title] || failed[title]) {
+            return Promise.resolve(title);
+        }
         var job = queue.then(function () {
-            if (loaded[title] || failed[title]) return title;
-            return fetchCode(title).then(function (code) {
-                runCode(title, code);
-                loaded[title] = true;
+            if (loaded[title] || failed[title]) {
                 return title;
-            }, function (err) {
-                failed[title] = true;
-                mw.log.error("[JS] 载入 " + title + " 失败：", err);
-                throw err;
-            });
+            }
+            return fetchCode(title).then(
+                function (code) {
+                    runCode(title, code);
+                    loaded[title] = true;
+                    return title;
+                },
+                function (err) {
+                    failed[title] = true;
+                    mw.log.error('[JS] 载入 ' + title + ' 失败：', err);
+                    throw err;
+                },
+            );
         });
         queue = job.then(null, function () {});
         return job;
@@ -420,39 +451,47 @@ $(document).ready(function () {
 
     function processEl(el) {
         var $el = $(el);
-        if ($el.data("mwjs")) return;
-        $el.data("mwjs", true);
+        if ($el.data('mwjs')) {
+            return;
+        }
+        $el.data('mwjs', true);
 
-        var raw = $el.attr("data-page") || $el.attr("data-title") || $el.text();
+        var raw = $el.attr('data-page') || $el.attr('data-title') || $el.text();
         var title = normalizeName(raw);
 
         if (!title) {
-            mw.log.warn("[JS] 非法名称，已拦截：", raw);
-            $el.attr("data-js-status", "invalid");
+            mw.log.warn('[JS] 非法名称，已拦截：', raw);
+            $el.attr('data-js-status', 'invalid');
             return;
         }
 
-        $el.attr("data-js-status", "loading");
-        loadScript(title).then(function () {
-            $el.attr("data-js-status", "loaded");
-        }, function () {
-            $el.attr("data-js-status", "error");
-        });
+        $el.attr('data-js-status', 'loading');
+        loadScript(title).then(
+            function () {
+                $el.attr('data-js-status', 'loaded');
+            },
+            function () {
+                $el.attr('data-js-status', 'error');
+            },
+        );
     }
 
     function scan($root) {
-        var $els = $root.find(".mw-js");
-        if ($root.is(".mw-js")) $els = $els.add($root);
-        $els.each(function () { processEl(this); });
+        var $els = $root.find('.mw-js');
+        if ($root.is('.mw-js')) {
+            $els = $els.add($root);
+        }
+        $els.each(function () {
+            processEl(this);
+        });
     }
 
     $(function () {
-        mw.loader.using(["mediawiki.api", "mediawiki.util", "mediawiki.Title"])
-            .then(function () {
-                api = new mw.Api();
-                mw.hook("wikipage.content").add(scan);
-                scan($(document.body));
-            });
+        mw.loader.using(['mediawiki.api', 'mediawiki.util', 'mediawiki.Title']).then(function () {
+            api = new mw.Api();
+            mw.hook('wikipage.content').add(scan);
+            scan($(document.body));
+        });
     });
 })();
 
@@ -460,39 +499,58 @@ $(document).ready(function () {
  * 增加更多前往登录位置，比如两个评论
  */
 /* MediaWiki:Common.js — 匿名用户点击评论按钮跳转登录页 */
-( function () {
+(function () {
     'use strict';
 
-    if ( mw.config.get( 'wgUserName' ) !== null ) return;
+    if (mw.config.get('wgUserName') !== null) {
+        return;
+    }
 
-    var loginUrl = mw.util.getUrl( 'Special:UserLogin', {
-        returnto: mw.config.get( 'wgPageName' ),
-        usesul3: 0
-    } );
+    var loginUrl = mw.util.getUrl('Special:UserLogin', {
+        returnto: mw.config.get('wgPageName'),
+        usesul3: 0,
+    });
 
-    function goLogin( e ) {
-        if ( e ) { e.preventDefault(); e.stopPropagation(); }
+    function goLogin(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         window.location.href = loginUrl;
     }
 
     /* 段落评论面板（动态弹出，事件委托） */
-    document.addEventListener( 'click', function ( e ) {
-        if ( e.target && e.target.closest && e.target.closest( '.pc-panel-send' ) ) goLogin( e );
-    }, true );
-    document.addEventListener( 'submit', function ( e ) {
-        if ( e.target && e.target.matches && e.target.matches( '.pc-panel-form' ) ) goLogin( e );
-    }, true );
+    document.addEventListener(
+        'click',
+        function (e) {
+            if (e.target && e.target.closest && e.target.closest('.pc-panel-send')) {
+                goLogin(e);
+            }
+        },
+        true,
+    );
+    document.addEventListener(
+        'submit',
+        function (e) {
+            if (e.target && e.target.matches && e.target.matches('.pc-panel-form')) {
+                goLogin(e);
+            }
+        },
+        true,
+    );
 
     /* CommentStreams 评论按钮 */
     function hijack() {
-        document.querySelectorAll( '.cs-footer .oo-ui-widget-disabled' ).forEach( function ( widget ) {
-            var a = widget.querySelector( 'a.oo-ui-buttonElement-button' );
-            if ( !a || a.dataset.anonLinked ) return;
+        document.querySelectorAll('.cs-footer .oo-ui-widget-disabled').forEach(function (widget) {
+            var a = widget.querySelector('a.oo-ui-buttonElement-button');
+            if (!a || a.dataset.anonLinked) {
+                return;
+            }
 
-            widget.classList.remove( 'oo-ui-widget-disabled' );
-            widget.setAttribute( 'aria-disabled', 'false' );
-            a.setAttribute( 'aria-disabled', 'false' );
-            a.setAttribute( 'tabindex', '0' );
+            widget.classList.remove('oo-ui-widget-disabled');
+            widget.setAttribute('aria-disabled', 'false');
+            a.setAttribute('aria-disabled', 'false');
+            a.setAttribute('tabindex', '0');
             widget.style.pointerEvents = 'auto';
             a.style.pointerEvents = 'auto';
             a.href = loginUrl;
@@ -500,16 +558,16 @@ $(document).ready(function () {
             a.style.backgroundColor = '#f8f9fa';
             a.style.color = '#202122';
 
-            widget.querySelectorAll( '.oo-ui-icon-speechBubbleAdd' ).forEach( function ( icon ) {
+            widget.querySelectorAll('.oo-ui-icon-speechBubbleAdd').forEach(function (icon) {
                 icon.style.filter = 'invert(1)';
-            } );
+            });
 
-            a.addEventListener( 'click', goLogin, true );
+            a.addEventListener('click', goLogin, true);
             a.dataset.anonLinked = '1';
-        } );
+        });
     }
 
     /* 评论异步渲染时自动补刀 */
-    new MutationObserver( hijack ).observe( document.body, { childList: true, subtree: true } );
+    new MutationObserver(hijack).observe(document.body, { childList: true, subtree: true });
     hijack();
-}() );
+})();

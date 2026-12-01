@@ -222,9 +222,7 @@
         const opensUp =
             triggerRect.bottom + gap + menuRect.height > window.innerHeight &&
             triggerRect.top - gap - menuRect.height >= viewportPadding;
-        const top = opensUp
-            ? triggerRect.top - menuRect.height - gap
-            : triggerRect.bottom + gap;
+        const top = opensUp ? triggerRect.top - menuRect.height - gap : triggerRect.bottom + gap;
         const left = Math.min(
             Math.max(viewportPadding, triggerRect.right - menuRect.width),
             window.innerWidth - menuRect.width - viewportPadding,
@@ -277,10 +275,7 @@
     };
 
     const closeOnOutsidePointerDown = event => {
-        if (
-            !reviewMenu.contains(event.target) &&
-            !reviewMenuPopup.contains(event.target)
-        ) {
+        if (!reviewMenu.contains(event.target) && !reviewMenuPopup.contains(event.target)) {
             closeReviewMenu();
         }
     };

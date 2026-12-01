@@ -6,5 +6,5 @@ rights: []
 dependencies: []
 enable: true
 files:
-  - Gadget-StaffComment.js
-  - Gadget-StaffComment.css
+    - Gadget-StaffComment.js
+    - Gadget-StaffComment.css

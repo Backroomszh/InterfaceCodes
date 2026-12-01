@@ -5,10 +5,10 @@
         // ================= 积分构成 =================
         // 四个维度的权重，合计必须为 1
         WEIGHTS: {
-            comment: 0.15,   // 评论
-            login:   0.10,   // 每天登录（累计活跃天数）
-            create:  0.40,   // 主命名空间创建页面数
-            edit:    0.35    // 非 Storage、非评论命名空间的编辑数
+            comment: 0.15, // 评论
+            login: 0.1, // 每天登录（累计活跃天数）
+            create: 0.4, // 主命名空间创建页面数
+            edit: 0.35, // 非 Storage、非评论命名空间的编辑数
         },
 
         // 每个维度的参考值：达成度 = 实际值 / 参考值。
@@ -16,9 +16,9 @@
         // 所以零贡献的新用户积分为 0、等级为 Lv0，最高等级也没有上限。
         REF: {
             comment: 100,
-            login:   180,
-            create:  30,
-            edit:    1000
+            login: 180,
+            create: 30,
+            edit: 1000,
         },
 
         // 四个维度都刚好达到参考值时的基础积分
@@ -36,9 +36,9 @@
         RANKING_SNAPSHOT_VERSION: 6,
         // 投票改为累加制后没有理论上限，作品加分改用“最高分 - 均分”作为满分参考，
         // 不再需要 VOTE_MAX。
-        AVG_MIN_COUNT: 1,     // 计算均分时，只统计至少有 1 票的文章
+        AVG_MIN_COUNT: 1, // 计算均分时，只统计至少有 1 票的文章
         BONUS_PER_PAGE: 1000, // 单篇作品“高于均分且差距拉满”时的加分
-        BONUS_MAX: 5000,      // 作品加分总计上限
+        BONUS_MAX: 5000, // 作品加分总计上限
 
         // ================= 活跃记录快照 =================
         LEVEL_SNAPSHOT_TITLE: 'Storage:Userlevel',
@@ -57,7 +57,7 @@
         STATS_PUBLISH_TS_KEY: 'userlevel.publish.ts',
 
         MAX_REQUESTS: 60,
-        WAIT_TIMEOUT: 8000
+        WAIT_TIMEOUT: 8000,
     };
 
     const CSS = `
@@ -109,8 +109,9 @@
     // 通用工具
     // ------------------------------------------------------------------
 
-    const pad = n => n < 10 ? '0' + n : '' + n;
-    const fmtDate = d => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+    const pad = n => (n < 10 ? '0' + n : '' + n);
+    const fmtDate = d =>
+        d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
     const todayUTC = () => fmtDate(new Date());
     function daysBetween(a, b) {
         const [ay, am, ad] = a.split('-').map(Number);
@@ -122,17 +123,27 @@
     function readCache(key, ttl) {
         try {
             const raw = mw.storage.get(key);
-            if (!raw) return null;
+            if (!raw) {
+                return null;
+            }
             const o = JSON.parse(raw);
-            if (!o || !o.ts || Date.now() - o.ts > ttl) return null;
+            if (!o || !o.ts || Date.now() - o.ts > ttl) {
+                return null;
+            }
             return o.data;
-        } catch (e) { return null; }
+        } catch (e) {
+            return null;
+        }
     }
     function writeCache(key, data) {
-        try { mw.storage.set(key, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+        try {
+            mw.storage.set(key, JSON.stringify({ ts: Date.now(), data }));
+        } catch (e) {}
     }
     function dropCache(key) {
-        try { mw.storage.remove(key); } catch (e) {}
+        try {
+            mw.storage.remove(key);
+        } catch (e) {}
     }
 
     function hashUsername(name) {
@@ -152,15 +163,21 @@
     }
 
     // 命名空间 ID
-    function namespaceIds() { return mw.config.get('wgNamespaceIds') || {}; }
+    function namespaceIds() {
+        return mw.config.get('wgNamespaceIds') || {};
+    }
     function storageNamespaceId() {
         const id = namespaceIds().storage;
-        return (typeof id === 'number' && id >= 0) ? id : -1;
+        return typeof id === 'number' && id >= 0 ? id : -1;
     }
     function commentNamespaceId() {
         const ids = namespaceIds();
-        if (typeof ids.comments === 'number') return ids.comments;
-        if (typeof ids.comment === 'number') return ids.comment;
+        if (typeof ids.comments === 'number') {
+            return ids.comments;
+        }
+        if (typeof ids.comment === 'number') {
+            return ids.comment;
+        }
         return CONFIG.COMMENT_NS_FALLBACK;
     }
 
@@ -172,25 +189,32 @@
 
     async function readPageText(title, force) {
         const cached = pageCache.get(title);
-        if (!force && cached && Date.now() - cached.ts < CONFIG.PAGE_CACHE_MS) return cached;
+        if (!force && cached && Date.now() - cached.ts < CONFIG.PAGE_CACHE_MS) {
+            return cached;
+        }
 
         const api = new mw.Api();
         let entry;
         try {
             const data = await api.get({
-                action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main',
-                titles: title, formatversion: 2
+                action: 'query',
+                prop: 'revisions',
+                rvprop: 'content',
+                rvslots: 'main',
+                titles: title,
+                formatversion: 2,
             });
             const page = data.query && data.query.pages && data.query.pages[0];
             if (!page || page.missing !== undefined) {
                 entry = { text: '', revid: null, ts: Date.now() };
             } else {
                 const rev = page.revisions && page.revisions[0];
-                const content = (rev && rev.slots && rev.slots.main && rev.slots.main.content) || '';
+                const content =
+                    (rev && rev.slots && rev.slots.main && rev.slots.main.content) || '';
                 entry = {
                     text: content.replace(/<\/?pre>/gi, ''),
                     revid: rev ? rev.revid : null,
-                    ts: Date.now()
+                    ts: Date.now(),
                 };
             }
         } catch (e) {
@@ -210,26 +234,38 @@
         let current = null;
         for (const line of lines) {
             const m = line.match(/^==\s*(.+?)\s*==\s*$/);
-            if (m) { current = m[1].trim(); continue; }
-            if (current !== username) continue;
+            if (m) {
+                current = m[1].trim();
+                continue;
+            }
+            if (current !== username) {
+                continue;
+            }
             const t = line.trim();
-            if (!t) continue;
+            if (!t) {
+                continue;
+            }
             const p = t.split('\t');
             if (p.length >= 4) {
                 const rec = {
                     lastActive: p[0],
                     streak: parseInt(p[1], 10) || 0,
                     totalDays: parseInt(p[2], 10) || 0,
-                    bitmap: parseInt(p[3], 16) || 0
+                    bitmap: parseInt(p[3], 16) || 0,
                 };
                 // 第 5 列起是发布出去的完整 v6 统计（旧记录只有 4 列）。
                 if (p.length >= 12) {
                     const level = parseInt(p[9], 10);
                     const version = parseInt(p[11], 10) || 0;
                     let ts = String(p[10] || '');
-                    if (/^\d+$/.test(ts)) ts = Number(ts);
-                    else ts = Date.parse(ts);
-                    if (ts && ts < 1e12) ts *= 1000;
+                    if (/^\d+$/.test(ts)) {
+                        ts = Number(ts);
+                    } else {
+                        ts = Date.parse(ts);
+                    }
+                    if (ts && ts < 1e12) {
+                        ts *= 1000;
+                    }
                     if (version >= 6 && isFinite(level) && ts) {
                         rec.hasStats = true;
                         rec.statsVersion = version;
@@ -247,7 +283,7 @@
                             bonus: rec.bonus,
                             score: rec.score,
                             level: rec.level,
-                            ts: ts
+                            ts: ts,
                         };
                     }
                 }
@@ -264,7 +300,9 @@
             const m = line.match(/^==\s*(.+?)\s*==\s*$/);
             if (m) {
                 idx++;
-                if (m[1].trim() === username) return idx;
+                if (m[1].trim() === username) {
+                    return idx;
+                }
             }
         }
         return -1;
@@ -275,7 +313,7 @@
             rec.lastActive,
             rec.streak,
             rec.totalDays,
-            (rec.bitmap >>> 0).toString(16).padStart(8, '0')
+            (rec.bitmap >>> 0).toString(16).padStart(8, '0'),
         ];
         if (rec.stats && typeof rec.stats.level === 'number') {
             const s = rec.stats;
@@ -287,7 +325,7 @@
                 s.score || 0,
                 s.level || 0,
                 s.ts || Date.now(),
-                6
+                6,
             );
         }
         return fields.join('\t');
@@ -297,9 +335,16 @@
         const today = todayUTC();
         const yest = fmtDate(new Date(Date.now() - 86400000));
         let latest = null;
-        dates.forEach(d => { if (!latest || d > latest) latest = d; });
-        if (!latest || (latest !== today && latest !== yest)) return 0;
-        let n = 0, cur = latest;
+        dates.forEach(d => {
+            if (!latest || d > latest) {
+                latest = d;
+            }
+        });
+        if (!latest || (latest !== today && latest !== yest)) {
+            return 0;
+        }
+        let n = 0,
+            cur = latest;
         while (dates.has(cur)) {
             n++;
             cur = fmtDate(new Date(Date.parse(cur + 'T00:00:00Z') - 86400000));
@@ -308,17 +353,19 @@
     }
 
     function settleRecord(rec, today) {
-        if (rec.lastActive === today) return rec;
+        if (rec.lastActive === today) {
+            return rec;
+        }
         const gap = rec.lastActive ? daysBetween(rec.lastActive, today) : 9999;
         const streak = gap === 1 ? rec.streak + 1 : 1;
-        const bitmap = gap >= 30 ? 1 : (((rec.bitmap << gap) | 1) & MASK30);
+        const bitmap = gap >= 30 ? 1 : ((rec.bitmap << gap) | 1) & MASK30;
         return {
             lastActive: today,
             streak: streak,
             totalDays: rec.totalDays + 1,
             bitmap: bitmap,
             // 贡献统计拉取失败时，保留上一次发布的统计，别把记录退回旧格式
-            stats: rec.stats
+            stats: rec.stats,
         };
     }
 
@@ -329,13 +376,15 @@
         let bitmap = 0;
         all.forEach(d => {
             const idx = Math.round((todayTs - Date.parse(d + 'T00:00:00Z')) / 86400000);
-            if (idx >= 0 && idx < 30) bitmap |= (1 << idx);
+            if (idx >= 0 && idx < 30) {
+                bitmap |= 1 << idx;
+            }
         });
         return {
             lastActive: today,
             streak: computeStreak(all) || 1,
             totalDays: all.size,
-            bitmap: bitmap & MASK30
+            bitmap: bitmap & MASK30,
         };
     }
 
@@ -343,23 +392,33 @@
         const out = new Set();
         const todayTs = Date.parse(today + 'T00:00:00Z');
         for (let i = 0; i < 30; i++) {
-            if (bitmap & (1 << i)) out.add(fmtDate(new Date(todayTs - i * 86400000)));
+            if (bitmap & (1 << i)) {
+                out.add(fmtDate(new Date(todayTs - i * 86400000)));
+            }
         }
         return out;
     }
 
     const REC_TODAY_KEY = 'userlevel.rec.today';
     function hasRecordedToday() {
-        try { return mw.storage.get(REC_TODAY_KEY) === todayUTC(); } catch (e) { return false; }
+        try {
+            return mw.storage.get(REC_TODAY_KEY) === todayUTC();
+        } catch (e) {
+            return false;
+        }
     }
     function markRecordedToday() {
-        try { mw.storage.set(REC_TODAY_KEY, todayUTC()); } catch (e) {}
+        try {
+            mw.storage.set(REC_TODAY_KEY, todayUTC());
+        } catch (e) {}
     }
 
     function readPublishTs() {
         try {
             return Number(mw.storage.get(CONFIG.STATS_PUBLISH_TS_KEY) || 0);
-        } catch (e) { return 0; }
+        } catch (e) {
+            return 0;
+        }
     }
     function markPublished() {
         try {
@@ -368,11 +427,14 @@
     }
 
     async function recordVisit(username) {
-        if (mw.user.isAnon() || mw.util.isIPAddress(username)) return;
+        if (mw.user.isAnon() || mw.util.isIPAddress(username)) {
+            return;
+        }
 
         // 今天已经写过、且发布统计还新鲜：不必再读快照页
-        if (hasRecordedToday() &&
-            Date.now() - readPublishTs() < CONFIG.STATS_PUBLISH_TTL_MS) return;
+        if (hasRecordedToday() && Date.now() - readPublishTs() < CONFIG.STATS_PUBLISH_TTL_MS) {
+            return;
+        }
 
         const today = todayUTC();
         const title = levelSnapshotTitle(username);
@@ -388,7 +450,7 @@
                     setTimeout(function () {
                         reject(new Error('metrics-timeout'));
                     }, 12000);
-                })
+                }),
             ]);
         } catch (e) {
             metrics = null;
@@ -400,7 +462,10 @@
             let rec = parseUserSection(text, username);
             const sectionIdx = findSectionIndex(text, username);
 
-            const statsStale = !rec || !rec.hasStats || !rec.statsTs ||
+            const statsStale =
+                !rec ||
+                !rec.hasStats ||
+                !rec.statsTs ||
                 Date.now() - rec.statsTs > CONFIG.STATS_PUBLISH_TTL_MS;
 
             if (rec && rec.lastActive === today && !statsStale) {
@@ -428,13 +493,15 @@
                             setTimeout(function () {
                                 reject(new Error('stats-timeout'));
                             }, 12000);
-                        })
+                        }),
                     ]);
                     if (stats && typeof stats.level === 'number') {
                         rec.stats = stats;
                         wroteFreshStats = true;
                     }
-                } catch (e) { /* 统计失败时仍保留活跃记录 */ }
+                } catch (e) {
+                    /* 统计失败时仍保留活跃记录 */
+                }
             }
 
             const params = {
@@ -442,7 +509,7 @@
                 title: title,
                 summary: CONFIG.FILTER_PREFIX + ' 更新活跃等级快照',
                 minor: '1',
-                watchlist: 'nochange'
+                watchlist: 'nochange',
             };
 
             if (sectionIdx > 0) {
@@ -459,16 +526,24 @@
             try {
                 await api.postWithToken('csrf', params);
                 markRecordedToday();
-                if (wroteFreshStats) markPublished();
+                if (wroteFreshStats) {
+                    markPublished();
+                }
                 pageCache.delete(title);
                 dropCache(statsKey(username));
-                if (rec.stats) writeCache(statsKey(username), rec.stats);
+                if (rec.stats) {
+                    writeCache(statsKey(username), rec.stats);
+                }
                 return;
             } catch (e) {
-                if ((e && e.code === 'editconflict') ||
+                if (
+                    (e && e.code === 'editconflict') ||
                     (e && e.code === 'pagedeleted') ||
-                    e === 'nocreate-missing') {
-                    if (attempt < 2) continue;
+                    e === 'nocreate-missing'
+                ) {
+                    if (attempt < 2) {
+                        continue;
+                    }
                 }
                 return;
             }
@@ -493,20 +568,35 @@
         let cont = {};
 
         for (let guard = 0; guard < CONFIG.MAX_REQUESTS; guard++) {
-            const data = await api.get(Object.assign({
-                action: 'query', formatversion: 2, list: 'usercontribs',
-                ucuser: user, uclimit: 'max', ucdir: 'newer',
-                ucnamespace: ns, ucprop: 'timestamp'
-            }, cont));
+            const data = await api.get(
+                Object.assign(
+                    {
+                        action: 'query',
+                        formatversion: 2,
+                        list: 'usercontribs',
+                        ucuser: user,
+                        uclimit: 'max',
+                        ucdir: 'newer',
+                        ucnamespace: ns,
+                        ucprop: 'timestamp',
+                    },
+                    cont,
+                ),
+            );
 
             const list = (data.query && data.query.usercontribs) || [];
             count += list.length;
             for (const c of list) {
-                if (c.timestamp) dates.add(c.timestamp.slice(0, 10));
+                if (c.timestamp) {
+                    dates.add(c.timestamp.slice(0, 10));
+                }
             }
 
-            if (data.continue) cont = data.continue;
-            else return { count, dates, truncated: false };
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                return { count, dates, truncated: false };
+            }
         }
         return { count, dates, truncated: true };
     }
@@ -520,20 +610,35 @@
         let cont = {};
 
         for (let guard = 0; guard < CONFIG.MAX_REQUESTS; guard++) {
-            const data = await api.get(Object.assign({
-                action: 'query', formatversion: 2, list: 'usercontribs',
-                ucuser: user, uclimit: 'max', ucdir: 'older',
-                ucstart: now.toISOString(), ucend: start.toISOString(),
-                ucprop: 'timestamp'
-            }, cont));
+            const data = await api.get(
+                Object.assign(
+                    {
+                        action: 'query',
+                        formatversion: 2,
+                        list: 'usercontribs',
+                        ucuser: user,
+                        uclimit: 'max',
+                        ucdir: 'older',
+                        ucstart: now.toISOString(),
+                        ucend: start.toISOString(),
+                        ucprop: 'timestamp',
+                    },
+                    cont,
+                ),
+            );
 
             const list = (data.query && data.query.usercontribs) || [];
             for (const c of list) {
-                if (c.timestamp) dates.add(c.timestamp.slice(0, 10));
+                if (c.timestamp) {
+                    dates.add(c.timestamp.slice(0, 10));
+                }
             }
 
-            if (data.continue) cont = data.continue;
-            else return { dates, truncated: false };
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                return { dates, truncated: false };
+            }
         }
         return { dates, truncated: true };
     }
@@ -541,11 +646,16 @@
     async function fetchTotalEditCount(user) {
         const api = new mw.Api();
         const data = await api.get({
-            action: 'query', formatversion: 2, list: 'users',
-            ususers: user, usprop: 'editcount'
+            action: 'query',
+            formatversion: 2,
+            list: 'users',
+            ususers: user,
+            usprop: 'editcount',
         });
         const u = data.query && data.query.users && data.query.users[0];
-        if (!u || u.missing !== undefined) return 0;
+        if (!u || u.missing !== undefined) {
+            return 0;
+        }
         return parseInt(u.editcount, 10) || 0;
     }
 
@@ -563,7 +673,7 @@
             fetchNamespaceContribs(user, commentNs),
             fetchNamespaceContribs(user, storageNs),
             fetchRecentDates(user),
-            fetchTotalEditCount(user)
+            fetchTotalEditCount(user),
         ]);
 
         const comments = results[0];
@@ -580,7 +690,7 @@
             dates: dates,
             editCount: Math.max(0, total - comments.count - storage.count),
             commentCount: comments.count,
-            truncated: !!(comments.truncated || storage.truncated || recent.truncated)
+            truncated: !!(comments.truncated || storage.truncated || recent.truncated),
         };
     }
 
@@ -594,34 +704,53 @@
         let cont = {};
 
         for (let guard = 0; guard < CONFIG.MAX_REQUESTS; guard++) {
-            const params = Object.assign({
-                action: 'query', formatversion: 2, list: 'logevents',
-                letype: 'create', lenamespace: 0, leuser: user,
-                lelimit: 'max', leprop: 'title'
-            }, cont);
+            const params = Object.assign(
+                {
+                    action: 'query',
+                    formatversion: 2,
+                    list: 'logevents',
+                    letype: 'create',
+                    lenamespace: 0,
+                    leuser: user,
+                    lelimit: 'max',
+                    leprop: 'title',
+                },
+                cont,
+            );
 
             const data = await api.get(params);
             const list = (data.query && data.query.logevents) || [];
             list.forEach(le => {
-                if (le && le.title) titles.add(String(le.title).replace(/_/g, ' '));
+                if (le && le.title) {
+                    titles.add(String(le.title).replace(/_/g, ' '));
+                }
             });
 
-            if (data.continue) cont = data.continue;
-            else return { titles, truncated: false };
+            if (data.continue) {
+                cont = data.continue;
+            } else {
+                return { titles, truncated: false };
+            }
         }
         return { titles, truncated: true };
     }
 
     // metrics2：旧版把 Storage 与评论混在同一个 usercontribs 窗口里，
     // 高活跃用户的计数会严重偏低；换 key 丢弃旧缓存。
-    function metricsKey(user) { return 'userlevel.v6.metrics2.' + user; }
+    function metricsKey(user) {
+        return 'userlevel.v6.metrics2.' + user;
+    }
     const metricsInflight = new Map();
 
     function getMetrics(user) {
         const key = metricsKey(user);
         const cached = readCache(key, CONFIG.METRICS_TTL_MS);
-        if (cached) return Promise.resolve(cached);
-        if (metricsInflight.has(key)) return metricsInflight.get(key);
+        if (cached) {
+            return Promise.resolve(cached);
+        }
+        if (metricsInflight.has(key)) {
+            return metricsInflight.get(key);
+        }
 
         const p = (async () => {
             const contrib = await fetchContribStats(user);
@@ -631,7 +760,7 @@
                 commentCount: contrib.commentCount,
                 createCount: created.titles.size,
                 dates: Array.from(contrib.dates).sort(),
-                truncated: !!(contrib.truncated || created.truncated)
+                truncated: !!(contrib.truncated || created.truncated),
             };
             writeCache(key, data);
             return data;
@@ -648,21 +777,27 @@
     /** 读取投票系统写出的最新一份全站排名快照 */
     async function readRankingSnapshot() {
         const entry = await readPageText(CONFIG.RANKING_SNAPSHOT_TITLE);
-        if (!entry || !entry.text) return null;
+        if (!entry || !entry.text) {
+            return null;
+        }
 
         const re = new RegExp(
-            '<!--\\s*' + CONFIG.RANKING_SNAPSHOT_MARKER + '_v' + CONFIG.RANKING_SNAPSHOT_VERSION +
-            ':(\\d{4}-\\d{2}-\\d{2}T[^|]+)\\|([\\s\\S]+?)\\s*-->',
-            'g'
+            '<!--\\s*' +
+                CONFIG.RANKING_SNAPSHOT_MARKER +
+                '_v' +
+                CONFIG.RANKING_SNAPSHOT_VERSION +
+                ':(\\d{4}-\\d{2}-\\d{2}T[^|]+)\\|([\\s\\S]+?)\\s*-->',
+            'g',
         );
-        let last = null, m;
+        let last = null,
+            m;
         while ((m = re.exec(entry.text)) !== null) {
             try {
                 const obj = JSON.parse(m[2]);
                 if (obj && Array.isArray(obj.rows)) {
                     last = {
                         ts: Math.floor(new Date(m[1]).getTime() / 1000),
-                        rows: obj.rows
+                        rows: obj.rows,
                     };
                 }
             } catch (e) {}
@@ -681,19 +816,24 @@
             const batch = pageIds.slice(i, i + 50);
             try {
                 const data = await api.get({
-                    action: 'query', formatversion: 2,
+                    action: 'query',
+                    formatversion: 2,
                     pageids: batch.join('|'),
                     prop: 'revisions',
                     rvprop: 'user|timestamp',
                     rvslots: 'main',
                     rvlimit: 1,
-                    rvdir: 'newer'
+                    rvdir: 'newer',
                 });
                 const pages = (data.query && data.query.pages) || [];
                 pages.forEach(p => {
-                    if (!p || p.missing !== undefined) return;
+                    if (!p || p.missing !== undefined) {
+                        return;
+                    }
                     const rev = p.revisions && p.revisions[0];
-                    if (rev && rev.user) out[p.pageid] = rev.user;
+                    if (rev && rev.user) {
+                        out[p.pageid] = rev.user;
+                    }
                 });
             } catch (e) {}
         }
@@ -705,13 +845,19 @@
         const cached = readCache(CREATOR_CACHE_KEY, CONFIG.CREATOR_TTL_MS) || {};
         const wanted = new Set(pageIds);
         const missing = [];
-        wanted.forEach(id => { if (cached[id] === undefined) missing.push(id); });
+        wanted.forEach(id => {
+            if (cached[id] === undefined) {
+                missing.push(id);
+            }
+        });
 
         if (missing.length) {
             const fetched = await fetchFirstRevisionUsers(missing);
             // 查不到的页面记为 ''，避免每次计算都重复请求（24 小时后重试）
             missing.forEach(id => {
-                if (fetched[id] === undefined) fetched[id] = '';
+                if (fetched[id] === undefined) {
+                    fetched[id] = '';
+                }
             });
             Object.assign(cached, fetched);
             writeCache(CREATOR_CACHE_KEY, cached);
@@ -719,7 +865,9 @@
 
         const out = {};
         wanted.forEach(id => {
-            if (cached[id] !== undefined) out[id] = cached[id];
+            if (cached[id] !== undefined) {
+                out[id] = cached[id];
+            }
         });
         return out;
     }
@@ -734,27 +882,43 @@
      */
     async function getWorkBonus(user) {
         const snapshot = await readRankingSnapshot();
-        if (!snapshot || !snapshot.rows.length) return { bonus: 0, pages: 0, avg: null };
+        if (!snapshot || !snapshot.rows.length) {
+            return { bonus: 0, pages: 0, avg: null };
+        }
 
-        const voted = snapshot.rows.filter(r =>
-            r && typeof r.pageId === 'number' && typeof r.score === 'number' &&
-            isFinite(r.score) && (r.count || 0) >= CONFIG.AVG_MIN_COUNT
+        const voted = snapshot.rows.filter(
+            r =>
+                r &&
+                typeof r.pageId === 'number' &&
+                typeof r.score === 'number' &&
+                isFinite(r.score) &&
+                (r.count || 0) >= CONFIG.AVG_MIN_COUNT,
         );
-        if (!voted.length) return { bonus: 0, pages: 0, avg: null };
+        if (!voted.length) {
+            return { bonus: 0, pages: 0, avg: null };
+        }
 
-        let sum = 0, maxScore = -Infinity;
+        let sum = 0,
+            maxScore = -Infinity;
         for (const r of voted) {
             sum += r.score;
-            if (r.score > maxScore) maxScore = r.score;
+            if (r.score > maxScore) {
+                maxScore = r.score;
+            }
         }
         const avg = sum / voted.length;
 
         const creators = await getCreatorMap(voted.map(r => r.pageId));
 
-        let bonus = 0, pages = 0;
+        let bonus = 0,
+            pages = 0;
         for (const r of voted) {
-            if (creators[r.pageId] !== user) continue;
-            if (!(r.score > avg + 1e-9)) continue;
+            if (creators[r.pageId] !== user) {
+                continue;
+            }
+            if (!(r.score > avg + 1e-9)) {
+                continue;
+            }
             // 累加制评分没有理论上限：把“均分 → 当前最高分”的距离当作满分参考
             const room = Math.max(0.5, maxScore - avg);
             const ratio = Math.min(1, (r.score - avg) / room);
@@ -772,16 +936,18 @@
 
     /** 单维度达成度：实际值 / 参考值。达到参考值为 1，超过后继续按比例增长，无上限 */
     function dimensionRatio(value, ref) {
-        if (!(value > 0) || !(ref > 0)) return 0;
+        if (!(value > 0) || !(ref > 0)) {
+            return 0;
+        }
         return value / ref;
     }
 
     function computeScoreBreakdown(counts) {
         const ratios = {
             comment: dimensionRatio(counts.commentCount, CONFIG.REF.comment),
-            login:   dimensionRatio(counts.totalDays,   CONFIG.REF.login),
-            create:  dimensionRatio(counts.createCount, CONFIG.REF.create),
-            edit:    dimensionRatio(counts.editCount,   CONFIG.REF.edit)
+            login: dimensionRatio(counts.totalDays, CONFIG.REF.login),
+            create: dimensionRatio(counts.createCount, CONFIG.REF.create),
+            edit: dimensionRatio(counts.editCount, CONFIG.REF.edit),
         };
 
         let weighted = 0;
@@ -799,11 +965,15 @@
     }
 
     function levelFromScore(score) {
-        if (!(score > 0)) return 0;
+        if (!(score > 0)) {
+            return 0;
+        }
         return Math.floor(Math.pow(score / CONFIG.LEVEL_THRESHOLD, 1 / CONFIG.LEVEL_EXP));
     }
 
-    function statsKey(user) { return 'userlevel.v6.stats2.' + user; }
+    function statsKey(user) {
+        return 'userlevel.v6.stats2.' + user;
+    }
     const statsInflight = new Map();
 
     async function buildStats(user, recOverride, metricsOverride) {
@@ -813,8 +983,11 @@
         if (recOverride !== undefined) {
             rec = recOverride;
         } else {
-            const snapshot = await readPageText(levelSnapshotTitle(user))
-                .catch(() => ({ text: '', revid: null, ts: Date.now() }));
+            const snapshot = await readPageText(levelSnapshotTitle(user)).catch(() => ({
+                text: '',
+                revid: null,
+                ts: Date.now(),
+            }));
             rec = parseUserSection(snapshot.text, user);
         }
 
@@ -822,9 +995,16 @@
         if (metricsOverride) {
             metrics = metricsOverride;
         } else {
-            try { metrics = await getMetrics(user); }
-            catch (e) {
-                metrics = { editCount: 0, commentCount: 0, createCount: 0, dates: [], truncated: true };
+            try {
+                metrics = await getMetrics(user);
+            } catch (e) {
+                metrics = {
+                    editCount: 0,
+                    commentCount: 0,
+                    createCount: 0,
+                    dates: [],
+                    truncated: true,
+                };
             }
         }
 
@@ -838,14 +1018,17 @@
         const streak = Math.max(computeStreak(dates), rec ? rec.streak : 0);
 
         let bonusInfo;
-        try { bonusInfo = await getWorkBonus(user); }
-        catch (e) { bonusInfo = { bonus: 0, pages: 0, avg: null }; }
+        try {
+            bonusInfo = await getWorkBonus(user);
+        } catch (e) {
+            bonusInfo = { bonus: 0, pages: 0, avg: null };
+        }
 
         const counts = {
             commentCount: metrics.commentCount || 0,
             totalDays,
             createCount: metrics.createCount || 0,
-            editCount: metrics.editCount || 0
+            editCount: metrics.editCount || 0,
         };
 
         const breakdown = computeScoreBreakdown(counts);
@@ -864,20 +1047,29 @@
             commentCount: counts.commentCount,
             createCount: counts.createCount,
             editCount: counts.editCount,
-            partial: !!metrics.truncated
+            partial: !!metrics.truncated,
         };
     }
 
     function getStatsFor(user) {
-        if (!user || mw.util.isIPAddress(user)) return Promise.resolve(null);
+        if (!user || mw.util.isIPAddress(user)) {
+            return Promise.resolve(null);
+        }
 
         const key = statsKey(user);
         const cached = readCache(key, CONFIG.STATS_TTL_MS);
-        if (cached) return Promise.resolve(cached);
-        if (statsInflight.has(key)) return statsInflight.get(key);
+        if (cached) {
+            return Promise.resolve(cached);
+        }
+        if (statsInflight.has(key)) {
+            return statsInflight.get(key);
+        }
 
         const p = buildStats(user)
-            .then(stats => { writeCache(key, stats); return stats; })
+            .then(stats => {
+                writeCache(key, stats);
+                return stats;
+            })
             .finally(() => statsInflight.delete(key));
 
         statsInflight.set(key, p);
@@ -889,11 +1081,21 @@
     // ------------------------------------------------------------------
 
     function levelToTier(level) {
-        if (level >= 30) return 5;
-        if (level >= 20) return 4;
-        if (level >= 10) return 3;
-        if (level >= 5)  return 2;
-        if (level >= 2)  return 1;
+        if (level >= 30) {
+            return 5;
+        }
+        if (level >= 20) {
+            return 4;
+        }
+        if (level >= 10) {
+            return 3;
+        }
+        if (level >= 5) {
+            return 2;
+        }
+        if (level >= 2) {
+            return 1;
+        }
         return 0;
     }
 
@@ -903,12 +1105,14 @@
             '评论 ' + stats.commentCount,
             '登录 ' + stats.totalDays + ' 天',
             '创建 ' + stats.createCount + ' 页',
-            '编辑 ' + stats.editCount + (stats.partial ? '+' : '')
+            '编辑 ' + stats.editCount + (stats.partial ? '+' : ''),
         ];
         if (stats.workPages > 0) {
             bits.push('高于均分作品 ' + stats.workPages + ' 篇（均分 ' + stats.workAvg + '）');
         }
-        if (withStreak) bits.push('连续 ' + stats.streak + ' 天');
+        if (withStreak) {
+            bits.push('连续 ' + stats.streak + ' 天');
+        }
         return '活跃等级 Lv' + stats.level + '｜' + bits.join('｜');
     }
 
@@ -939,7 +1143,8 @@
 
     function buildUserMenuLi(stats) {
         const li = document.createElement('li');
-        li.className = 'citizen-userInfo-usergroup userlevel-usergroup ul-tier-' + levelToTier(stats.level);
+        li.className =
+            'citizen-userInfo-usergroup userlevel-usergroup ul-tier-' + levelToTier(stats.level);
 
         const label = document.createElement('span');
         label.className = 'ul-label';
@@ -958,7 +1163,8 @@
     // 没有用户组的普通用户：用户名下方用的徽章（<div>，不能复用 <li>）
     function buildFallbackBadge(stats) {
         const box = document.createElement('div');
-        box.className = 'userlevel-fallback userlevel-usergroup ul-tier-' + levelToTier(stats.level);
+        box.className =
+            'userlevel-fallback userlevel-usergroup ul-tier-' + levelToTier(stats.level);
 
         const label = document.createElement('span');
         label.className = 'ul-label';
@@ -975,25 +1181,36 @@
     }
 
     function injectUserMenu(stats) {
-        if (!stats) return;
+        if (!stats) {
+            return;
+        }
 
         // 优先沿用用户组区域的注入点
         let injected = false;
         document.querySelectorAll('.citizen-userInfo-usergroups').forEach(ul => {
             injected = true;
-            if (ul.querySelector('.userlevel-usergroup, .userlevel-fallback')) return;
+            if (ul.querySelector('.userlevel-usergroup, .userlevel-fallback')) {
+                return;
+            }
             ul.prepend(buildUserMenuLi(stats));
         });
-        if (injected) return;
+        if (injected) {
+            return;
+        }
 
         // 普通用户没有用户组容器：插到用户名标题下方
         document.querySelectorAll('.citizen-userInfo').forEach(box => {
-            if (box.querySelector('.userlevel-usergroup, .userlevel-fallback')) return;
+            if (box.querySelector('.userlevel-usergroup, .userlevel-fallback')) {
+                return;
+            }
             const title = box.querySelector('.citizen-userInfo-title');
             const el = buildFallbackBadge(stats);
             if (title) {
-                if (title.nextSibling) title.parentNode.insertBefore(el, title.nextSibling);
-                else title.parentNode.appendChild(el);
+                if (title.nextSibling) {
+                    title.parentNode.insertBefore(el, title.nextSibling);
+                } else {
+                    title.parentNode.appendChild(el);
+                }
             } else {
                 box.prepend(el);
             }
@@ -1001,9 +1218,13 @@
     }
 
     function injectMasthead(stats) {
-        if (!stats) return;
+        if (!stats) {
+            return;
+        }
         document.querySelectorAll('.profile-header-statistics').forEach(ul => {
-            if (ul.querySelector('.userlevel-stat')) return;
+            if (ul.querySelector('.userlevel-stat')) {
+                return;
+            }
             ul.prepend(buildMastheadLi(stats));
         });
     }
@@ -1012,15 +1233,21 @@
         return new Promise((resolve, reject) => {
             const t0 = Date.now();
             (function tick() {
-                if (document.querySelector(sel)) return resolve();
-                if (Date.now() - t0 > timeout) return reject(new Error('timeout ' + sel));
+                if (document.querySelector(sel)) {
+                    return resolve();
+                }
+                if (Date.now() - t0 > timeout) {
+                    return reject(new Error('timeout ' + sel));
+                }
                 setTimeout(tick, 200);
             })();
         });
     }
 
     function getPageOwner() {
-        if (mw.config.get('wgNamespaceNumber') !== 2) return null;
+        if (mw.config.get('wgNamespaceNumber') !== 2) {
+            return null;
+        }
         const title = mw.config.get('wgTitle') || '';
         const owner = title.split('/')[0];
         return owner || null;
@@ -1039,7 +1266,7 @@
                 waitFor('.citizen-userInfo', CONFIG.WAIT_TIMEOUT)
                     .then(() => getStatsFor(me))
                     .then(injectUserMenu)
-                    .catch(() => {})
+                    .catch(() => {}),
             );
         }
 
@@ -1049,7 +1276,7 @@
                 waitFor('.profile-header-statistics', CONFIG.WAIT_TIMEOUT)
                     .then(() => getStatsFor(owner))
                     .then(injectMasthead)
-                    .catch(() => {})
+                    .catch(() => {}),
             );
         }
 

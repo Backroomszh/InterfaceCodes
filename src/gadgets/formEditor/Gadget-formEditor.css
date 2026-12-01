@@ -27,7 +27,9 @@
     font-size: 14px;
 }
 
-.fe-back:hover { text-decoration: underline; }
+.fe-back:hover {
+    text-decoration: underline;
+}
 
 .fe-title {
     font-size: 1.5em;
@@ -45,7 +47,9 @@
     white-space: nowrap;
 }
 
-.fe-status.is-dirty { color: #ac6600; }
+.fe-status.is-dirty {
+    color: #ac6600;
+}
 
 /* ---------- 提示条 ---------- */
 .fe-info,
@@ -110,8 +114,12 @@
     margin-bottom: 0.8em;
 }
 
-.fe-field { margin-bottom: 0.9em; }
-.fe-field:last-child { margin-bottom: 0; }
+.fe-field {
+    margin-bottom: 0.9em;
+}
+.fe-field:last-child {
+    margin-bottom: 0;
+}
 
 .fe-label {
     display: block;
@@ -119,7 +127,9 @@
     margin-bottom: 0.3em;
 }
 
-.fe-required { color: #d73333; }
+.fe-required {
+    color: #d73333;
+}
 
 .fe-input {
     display: block;
@@ -146,7 +156,9 @@ textarea.fe-input {
     font-family: inherit;
 }
 
-.fe-select { cursor: pointer; }
+.fe-select {
+    cursor: pointer;
+}
 
 .fe-radio-group {
     display: flex;
@@ -166,9 +178,15 @@ textarea.fe-input {
     color: #54595d;
 }
 
-.fe-org-status.is-loading { color: #36c; }
-.fe-org-status.is-error   { color: #d73333; }
-.fe-org-status.is-warn    { color: #ac6600; }
+.fe-org-status.is-loading {
+    color: #36c;
+}
+.fe-org-status.is-error {
+    color: #d73333;
+}
+.fe-org-status.is-warn {
+    color: #ac6600;
+}
 
 .fe-org-params {
     margin-top: 0.8em;
@@ -213,14 +231,33 @@ textarea.fe-input {
     white-space: nowrap;
 }
 
-.fe-save-btn:hover { background: #447ff5; border-color: #447ff5; }
-.fe-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.fe-save-btn:hover {
+    background: #447ff5;
+    border-color: #447ff5;
+}
+.fe-save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
-@media ( max-width: 640px ) {
-    .fe-page { padding: 0.8em 0.6em 3em; }
-    .fe-paper { padding: 0 1em; }
-    .fe-radio-group { flex-direction: column; gap: 0.4em; }
-    .fe-summary { flex: 1 1 100%; }
-    .fe-footer { justify-content: stretch; }
-    .fe-save-btn { flex: 1 1 auto; }
+@media (max-width: 640px) {
+    .fe-page {
+        padding: 0.8em 0.6em 3em;
+    }
+    .fe-paper {
+        padding: 0 1em;
+    }
+    .fe-radio-group {
+        flex-direction: column;
+        gap: 0.4em;
+    }
+    .fe-summary {
+        flex: 1 1 100%;
+    }
+    .fe-footer {
+        justify-content: stretch;
+    }
+    .fe-save-btn {
+        flex: 1 1 auto;
+    }
 }

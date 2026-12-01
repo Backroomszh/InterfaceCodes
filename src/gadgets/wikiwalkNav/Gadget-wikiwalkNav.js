@@ -37,14 +37,18 @@
             offClasses: ['.wikiwalk-off', '.no-wikiwalk', '.wikiwalk-disabled'],
 
             /* 边距（可自行调整） */
-            marginTop: '0.5em',     /* 一小点上边距 */
-            marginBottom: '3em'     /* 一大点下边距 */
+            marginTop: '0.5em' /* 一小点上边距 */,
+            marginBottom: '3em' /* 一大点下边距 */,
         };
 
         /* 脚本级开关 */
         API.disabled = false;
-        API.disable = function () { API.disabled = true; };
-        API.enable = function () { API.disabled = false; };
+        API.disable = function () {
+            API.disabled = true;
+        };
+        API.enable = function () {
+            API.disabled = false;
+        };
 
         /* ============================================================
          *  hover 样式注入（幂等）
@@ -57,7 +61,7 @@
             s.id = 'wikiwalk-nav-style';
             s.textContent = [
                 '.footer-wikiwalk-nav a { transition: 0.5s; text-decoration: none; }',
-                '.footer-wikiwalk-nav a:hover { font-size: 150%; color: #ff6d6d; }'
+                '.footer-wikiwalk-nav a:hover { font-size: 150%; color: #ff6d6d; }',
             ].join('\n');
             document.head.appendChild(s);
         }
@@ -66,9 +70,14 @@
          *  正则构造
          * ============================================================ */
         var SEP = '(?:[ _]|%20)';
-        var PREFIX = '(?:' + API.config.prefixes.map(function (p) {
-            return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        }).join('|') + ')';
+        var PREFIX =
+            '(?:' +
+            API.config.prefixes
+                .map(function (p) {
+                    return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                })
+                .join('|') +
+            ')';
 
         var PATTERNS = [
             /* Level 123 CN 456  →  改最后的 456 */
@@ -76,38 +85,50 @@
                 re: new RegExp('^(' + PREFIX + ')' + SEP + '(\\d+)' + SEP + 'CN' + SEP + '(\\d+)$'),
                 build: function (m, delta) {
                     var n = shiftNum(m[3], delta);
-                    if (n === null) { return null; }
+                    if (n === null) {
+                        return null;
+                    }
                     return m[1] + ' ' + m[2] + ' CN ' + n;
-                }
+                },
             },
             /* Entity CN 1  →  改最后的 1 */
             {
                 re: new RegExp('^(' + PREFIX + ')' + SEP + 'CN' + SEP + '(\\d+)$'),
                 build: function (m, delta) {
                     var n = shiftNum(m[2], delta);
-                    if (n === null) { return null; }
+                    if (n === null) {
+                        return null;
+                    }
                     return m[1] + ' CN ' + n;
-                }
+                },
             },
             /* Level 123  →  改 123 */
             {
                 re: new RegExp('^(' + PREFIX + ')' + SEP + '(\\d+)$'),
                 build: function (m, delta) {
                     var n = shiftNum(m[2], delta);
-                    if (n === null) { return null; }
+                    if (n === null) {
+                        return null;
+                    }
                     return m[1] + ' ' + n;
-                }
-            }
+                },
+            },
         ];
 
         function shiftNum(str, delta) {
             var n = parseInt(str, 10);
-            if (isNaN(n)) { return null; }
+            if (isNaN(n)) {
+                return null;
+            }
             n += delta;
-            if (n < 0) { return null; }
+            if (n < 0) {
+                return null;
+            }
             var out = String(n);
             if (/^0\d/.test(str)) {
-                while (out.length < str.length) { out = '0' + out; }
+                while (out.length < str.length) {
+                    out = '0' + out;
+                }
             }
             return out;
         }
@@ -118,7 +139,7 @@
                 if (m) {
                     return {
                         prev: PATTERNS[i].build(m, -1),
-                        next: PATTERNS[i].build(m, +1)
+                        next: PATTERNS[i].build(m, +1),
                     };
                 }
             }
@@ -133,7 +154,9 @@
                 if (mw.util && typeof mw.util.getUrl === 'function') {
                     return mw.util.getUrl(title);
                 }
-            } catch (e) { /* 忽略 */ }
+            } catch (e) {
+                /* 忽略 */
+            }
             var path = mw.config.get('wgArticlePath') || '/wiki/$1';
             return path.replace('$1', encodeURIComponent(title.replace(/ /g, '_')));
         }
@@ -152,16 +175,17 @@
         function buildNav(pageTitle, prevTitle, nextTitle) {
             var wrapper = document.createElement('div');
             wrapper.className = 'footer-wikiwalk-wrapper';
-            wrapper.style.cssText = [
-                'clear:both',
-                'margin-top:' + API.config.marginTop,
-                'margin-bottom:' + API.config.marginBottom,
-                'height:2em',
-                'display:flex',
-                'justify-content:space-evenly',
-                'align-content:center',
-                'flex-direction:column-reverse'
-            ].join(';') + ';';
+            wrapper.style.cssText =
+                [
+                    'clear:both',
+                    'margin-top:' + API.config.marginTop,
+                    'margin-bottom:' + API.config.marginBottom,
+                    'height:2em',
+                    'display:flex',
+                    'justify-content:space-evenly',
+                    'align-content:center',
+                    'flex-direction:column-reverse',
+                ].join(';') + ';';
 
             var nav = document.createElement('div');
             nav.className = 'footer-wikiwalk-nav';
@@ -169,11 +193,15 @@
 
             var center = document.createElement('center');
             center.appendChild(document.createTextNode('<< '));
-            if (prevTitle) { center.appendChild(makeAnchor(prevTitle)); }
+            if (prevTitle) {
+                center.appendChild(makeAnchor(prevTitle));
+            }
             center.appendChild(document.createTextNode(' | '));
             center.appendChild(document.createTextNode(pageTitle));
             center.appendChild(document.createTextNode(' | '));
-            if (nextTitle) { center.appendChild(makeAnchor(nextTitle)); }
+            if (nextTitle) {
+                center.appendChild(makeAnchor(nextTitle));
+            }
             center.appendChild(document.createTextNode(' >>'));
 
             nav.appendChild(center);
@@ -185,10 +213,12 @@
          *  注入位置 / 关闭检测
          * ============================================================ */
         function getContentRoot() {
-            return document.querySelector('#mw-content-text .mw-parser-output')
-                || document.querySelector('#mw-content-text')
-                || document.querySelector('#bodyContent')
-                || null;
+            return (
+                document.querySelector('#mw-content-text .mw-parser-output') ||
+                document.querySelector('#mw-content-text') ||
+                document.querySelector('#bodyContent') ||
+                null
+            );
         }
 
         function hasOffMarker() {
@@ -203,26 +233,38 @@
          *  执行
          * ============================================================ */
         function init() {
-            if (API.disabled) { return; }
-            if (hasOffMarker()) { return; }
+            if (API.disabled) {
+                return;
+            }
+            if (hasOffMarker()) {
+                return;
+            }
 
             var isArticle = mw.config.get('wgIsArticle');
-            if (isArticle !== undefined && isArticle !== true) { return; }
+            if (isArticle !== undefined && isArticle !== true) {
+                return;
+            }
 
             var root = getContentRoot();
-            if (!root) { return; }
+            if (!root) {
+                return;
+            }
 
-            if (document.querySelector('.footer-wikiwalk-wrapper')) { return; }
+            if (document.querySelector('.footer-wikiwalk-wrapper')) {
+                return;
+            }
 
-            var raw = mw.config.get('wgPageName')
-                || mw.config.get('wgTitle')
-                || '';
+            var raw = mw.config.get('wgPageName') || mw.config.get('wgTitle') || '';
             var pageTitle = raw.replace(/_/g, ' ');
 
-            if (API.config.skipSubpages && raw.indexOf('/') !== -1) { return; }
+            if (API.config.skipSubpages && raw.indexOf('/') !== -1) {
+                return;
+            }
 
             var titles = buildTitles(pageTitle);
-            if (!titles) { return; }
+            if (!titles) {
+                return;
+            }
 
             injectHoverStyle();
 
@@ -236,11 +278,13 @@
                     prev: titles.prev,
                     next: titles.next,
                     node: node,
-                    config: API.config
-                }
+                    config: API.config,
+                },
             });
 
-            if (!document.dispatchEvent(ev) || API.disabled) { return; }
+            if (!document.dispatchEvent(ev) || API.disabled) {
+                return;
+            }
 
             root.appendChild(node);
         }

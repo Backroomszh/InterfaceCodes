@@ -12,7 +12,6 @@ if (hasFeature) {
         .attr('type', 'button')
         .text('Copy')
         .on('click', function () {
-            /* eslint-disable @typescript-eslint/no-this-alias */
             var btn = this;
             var wrapper = btn.closest('.tpl-copy');
             var preNode = wrapper && wrapper.querySelector('pre');
