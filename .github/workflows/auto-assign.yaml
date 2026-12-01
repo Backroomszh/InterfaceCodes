@@ -10,6 +10,7 @@ on:
             - ready_for_review
 jobs:
     auto-assign-issues:
+        if: github.event_name == 'issues'
         runs-on: ubuntu-latest
         permissions:
             issues: write
@@ -20,7 +21,6 @@ jobs:
               with:
                   repo-token: ${{ secrets.GITHUB_TOKEN }}
                   assignees: Saoutax
-                  numOfAssignee: 1
 
     auto-assign-pr:
         if: github.event_name == 'pull_request_target'

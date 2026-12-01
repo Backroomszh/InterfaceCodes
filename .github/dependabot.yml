@@ -9,6 +9,10 @@ updates:
           timezone: Asia/Shanghai
       open-pull-requests-limit: 10
       versioning-strategy: increase
+      commit-message:
+          prefix: chore
+          prefix-development: chore
+          include: scope
       groups:
           oxc:
               patterns: ['oxlint*', 'oxfmt*']
@@ -18,6 +22,9 @@ updates:
       directory: '/'
       schedule:
           interval: weekly
+      commit-message:
+          prefix: chore
+          include: scope
       groups:
           actions:
               patterns: ['*']
