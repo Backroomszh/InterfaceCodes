@@ -32,14 +32,14 @@
     "devDependencies": {
         "@octokit/rest": "^22.0.1",
         "@types/crypto-js": "^4.2.2",
-        "@types/jquery": "^4.0.0",
+        "@types/jquery": "^4.0.1",
         "@types/js-yaml": "^4.0.9",
         "@types/minimist": "^1.2.5",
-        "@types/node": "^25.5.0",
+        "@types/node": "^26.6.11",
         "@types/oojs-ui": "^0.50.0",
-        "oxfmt": "^0.46.0",
+        "oxfmt": "^0.80.0",
         "oxlint": "^1.96.0",
-        "types-mediawiki": "^2.0.0"
+        "types-mediawiki": "^2.1.0"
     },
     "packageManager": "pnpm@11.1.2"
 }

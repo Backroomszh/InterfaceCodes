@@ -562,12 +562,7 @@
     position: relative;
     max-width: 100%;
     margin: 1em 0;
-    font-family:
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        'Microsoft YaHei',
-        sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
     font-size: 1rem;
     line-height: normal;
     letter-spacing: 0;
@@ -891,12 +886,7 @@
     transition: opacity 0.12s;
 }
 .nv-ghost-inner {
-    font-family:
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        'Microsoft YaHei',
-        sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
     font-size: 1rem;
     line-height: normal;
     text-align: left;
@@ -1452,12 +1442,7 @@
     border: 1px solid var(--nv-line-strong);
     border-radius: 6px;
     box-shadow: var(--nv-shadow);
-    font-family:
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        'Microsoft YaHei',
-        sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
     font-size: 13px;
 }
 .nv-menu[hidden] {
