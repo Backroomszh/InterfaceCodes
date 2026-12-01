@@ -18,7 +18,7 @@
         "lint:fix": "oxlint --fix"
     },
     "dependencies": {
-        "@swc/core": "^1.15.18",
+        "@swc/core": "^1.16.22",
         "crypto-js": "^4.2.0",
         "dotenv": "^17.3.1",
         "fast-glob": "^3.3.3",
