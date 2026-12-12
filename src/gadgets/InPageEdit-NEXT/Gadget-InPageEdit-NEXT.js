@@ -13,7 +13,7 @@ mw.loader.impl(function () {
                     const I18N_URL =
                         'https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/i18n/index.json';
                     const PLUGINSTORE_URL =
-                        'https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v1.json';
+                        'https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json';
                     const openReq = indexedDB.open('InPageEdit');
                     openReq.onerror = () => {
                         console.error('[IPE] Failed to open IndexedDB');
