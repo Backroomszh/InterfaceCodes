@@ -10,9 +10,6 @@
             registryMirror:
                 'https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json',
         });
-        preferences.setDefaults('quickUpload', {
-            defaultDescription: '== Summary ==\n{{fi|s=}}\n== Licensing ==\n{{Fairuse}}',
-        });
     },
 });
 
