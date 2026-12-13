@@ -11,7 +11,9 @@
     "type": "module",
     "scripts": {
         "build": "tsx scripts/run.ts --mode=build",
-        "deploy": "pnpm run build && tsx scripts/run.ts --mode=deploy",
+        "deploy": "pnpm run build && pnpm run deploy:built",
+        "deploy:built": "tsx scripts/run.ts --mode=deploy",
+        "test": "vitest run scripts",
         "test:deploy": "vitest run scripts/deploy/sync.test.ts",
         "fmt": "oxfmt",
         "fmt:check": "oxfmt --check",

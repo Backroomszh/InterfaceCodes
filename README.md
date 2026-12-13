@@ -100,9 +100,9 @@ pnpm install
 
 ## 构建与部署
 
-CI/CD 通过 GitHub Actions 自动执行：向 `main` 分支推送时触发 `pnpm run deploy`，凭据通过仓库 Secrets 注入。
+向 `main` 推送后，部署工作流依次格式化、检查、测试和构建。若格式化修改了文件，机器人只会在 `main` 仍是本次验证的基线时提交；如果期间有新推送，本次会跳过发布，由后续运行重新验证。线上部署使用同一次运行已经验证的构建产物。部署凭据只在最后一步注入。
 
-推送后还会触发 Auto Fix 工作流：先运行 `oxlint --fix` 与 `oxfmt`，有改动时通过 Octokit 提交回 `main`，随后触发 CI 工作流执行 lint 与格式检查。PR 同样会触发 CI；依赖更新由 Dependabot 每周提交 PR。
+PR 会运行 lint、格式检查、类型检查、测试和构建，不会部署。构建会拒绝同名产物、缺失的启用项或文件引用，TS 源码仍在定义里引用生成的 `.js`。
 
 ### 移除小工具
 
@@ -117,5 +117,6 @@ pnpm run lint          # oxlint 检查
 pnpm run lint:fix      # oxlint 自动修复
 pnpm run fmt           # 格式化代码（oxfmt）
 pnpm run fmt:check     # 检查格式
-pnpm run test:deploy   # 使用 Vitest 运行部署同步测试（不连接 Wiki）
+pnpm test              # 运行全部 Vitest 测试（不连接 Wiki）
+pnpm run test:deploy   # 只运行部署同步测试
 ```

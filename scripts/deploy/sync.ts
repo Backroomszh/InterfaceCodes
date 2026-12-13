@@ -76,6 +76,21 @@ const syncDeployment = async (
         }
     }
 
+    const verifyRetiredAsset = async (title: string, deployedHash: string) => {
+        const content = await target.read(title);
+        if (content !== null && hashContent(content) !== deployedHash) {
+            throw new Error(
+                `Will not delete ${title}: wiki content differs from the last deployment.`,
+            );
+        }
+        return content !== null;
+    };
+
+    // Report conflicts before publishing anything. Recheck each page immediately before deletion.
+    for (const [title, deployedHash] of retired) {
+        await verifyRetiredAsset(title, deployedHash);
+    }
+
     // Publish new assets before registering them, then unregister old assets before deleting them.
     const updates = needDeploy(previous, artifacts);
     const { [definitionTitle]: definitionUpdate, ...pageUpdates } = updates;
@@ -95,16 +110,9 @@ const syncDeployment = async (
         }
     }
     for (const [title, deployedHash] of retired) {
-        const content = await target.read(title);
-        if (content === null) {
-            continue; // Also makes a retry after a partial run safe.
+        if (await verifyRetiredAsset(title, deployedHash)) {
+            await target.remove(title);
         }
-        if (hashContent(content) !== deployedHash) {
-            throw new Error(
-                `Will not delete ${title}: wiki content differs from the last deployment.`,
-            );
-        }
-        await target.remove(title);
     }
 
     const sourcePaths = [...new Set(Object.values(updates).flatMap(entry => entry.sourcePaths))];

@@ -27,7 +27,7 @@ peers: []
 
 dependencies: []
 
-enable: true
+enable: false
 
 files:
     - Gadget-CollapsibleCitizen.css

@@ -48,6 +48,7 @@ test('definition is published after assets and before deletion, and the manifest
     const { calls, target, manifest } = setup();
     assert.equal(await syncDeployment(previous, artifacts, target), true);
     assert.deepEqual(calls, [
+        `read ${dropped}`,
         `save ${next}`,
         `save ${definition}`,
         `read ${definition}`,
@@ -73,7 +74,13 @@ test('removes a retired stylesheet even when no remaining page needs an edit', a
         artifacts,
         target,
     );
-    assert.deepEqual(calls, [`read ${definition}`, `read ${css}`, `delete ${css}`, 'manifest']);
+    assert.deepEqual(calls, [
+        `read ${css}`,
+        `read ${definition}`,
+        `read ${css}`,
+        `delete ${css}`,
+        'manifest',
+    ]);
 });
 
 test('already-missing pages do not block a retry', async () => {
@@ -86,6 +93,19 @@ test('already-missing pages do not block a retry', async () => {
 test('does not delete manually changed content or commit new hashes', async () => {
     const { calls, target } = setup({ [dropped]: 'manual edit' });
     await assert.rejects(syncDeployment(previous, artifacts, target), /wiki content differs/);
+    assert.deepEqual(calls, [`read ${dropped}`]);
+});
+
+test('checks again if a page is changed after the preflight', async () => {
+    const pages = { [dropped]: 'old asset' };
+    const { calls, target } = setup(pages);
+    const save = target.save;
+    target.save = async (title, content, sourcePaths) => {
+        pages[dropped] = 'changed after preflight';
+        await save(title, content, sourcePaths);
+    };
+    await assert.rejects(syncDeployment(previous, artifacts, target), /wiki content differs/);
+    assert.equal(calls.filter(call => call === `read ${dropped}`).length, 2);
     assert.ok(!calls.includes(`delete ${dropped}`));
     assert.ok(!calls.includes('manifest'));
 });
@@ -100,7 +120,7 @@ test('does not delete if live gadget definitions differ from the build', async (
         ),
         /Live Gadgets-definition differs/,
     );
-    assert.ok(!calls.includes(`read ${dropped}`));
+    assert.equal(calls.filter(call => call === `read ${dropped}`).length, 1);
     assert.ok(!calls.includes('manifest'));
 });
 
@@ -137,7 +157,7 @@ test('a failed save stops before deletion and a failed deletion keeps old hashes
     const failedSave = setup();
     failedSave.target.save = () => Promise.reject(new Error('edit failed'));
     await assert.rejects(syncDeployment(previous, artifacts, failedSave.target), /edit failed/);
-    assert.deepEqual(failedSave.calls, []);
+    assert.deepEqual(failedSave.calls, [`read ${dropped}`]);
 
     const failedDelete = setup();
     failedDelete.target.remove = () => Promise.reject(new Error('delete failed'));

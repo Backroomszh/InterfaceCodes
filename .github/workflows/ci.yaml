@@ -29,8 +29,12 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: Run oxlint
               run: pnpm run lint
-            - name: Test deployment synchronization
-              run: pnpm run test:deploy
+            - name: Type-check
+              run: pnpm exec tsc --noEmit
+            - name: Run tests
+              run: pnpm test
+            - name: Build gadget and global assets
+              run: pnpm run build
 
     fmt:
         name: Format
