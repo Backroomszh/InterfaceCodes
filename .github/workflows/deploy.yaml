@@ -6,18 +6,24 @@ on:
             - main
     workflow_dispatch:
 
-env:
-    USERAGENT: ${{ secrets.USERAGENT }}
-    PASSWORD: ${{ secrets.PASSWORD }}
+concurrency:
+    group: wiki-deployment
+    cancel-in-progress: false
+
+permissions:
+    contents: write
 
 jobs:
     deploy:
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         steps:
-            - name: Checkout
+            - name: Checkout latest main
               uses: actions/checkout@v7
               with:
+                  ref: main
                   fetch-depth: 0
+                  persist-credentials: false
             - uses: pnpm/action-setup@v6
             - name: Set Node Version
               uses: actions/setup-node@v7
@@ -26,5 +32,26 @@ jobs:
                   cache: pnpm
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
-            - name: Run Deploy Script
-              run: pnpm run deploy
+            - name: Run oxlint autofix
+              run: pnpm run lint:fix
+            - name: Format sources
+              run: pnpm run fmt
+            - name: Lint formatted sources
+              run: pnpm run lint
+            - name: Type-check
+              run: pnpm exec tsc --noEmit
+            - name: Run tests
+              run: pnpm test
+            - name: Build gadget and global assets
+              run: pnpm run build
+            - name: Publish formatted sources and select the deployment commit
+              id: prepare
+              run: pnpm exec tsx scripts/ci/auto-fix.ts
+              env:
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            - name: Deploy the verified build
+              if: steps.prepare.outputs.deploy_sha != ''
+              run: pnpm run deploy:built
+              env:
+                  USERAGENT: ${{ secrets.USERAGENT }}
+                  PASSWORD: ${{ secrets.PASSWORD }}

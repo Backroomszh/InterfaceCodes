@@ -11,7 +11,10 @@
     "type": "module",
     "scripts": {
         "build": "tsx scripts/run.ts --mode=build",
-        "deploy": "pnpm run build && tsx scripts/run.ts --mode=deploy",
+        "deploy": "pnpm run build && pnpm run deploy:built",
+        "deploy:built": "tsx scripts/run.ts --mode=deploy",
+        "test": "vitest run tests",
+        "test:deploy": "vitest run tests/deploy/sync.test.ts",
         "fmt": "oxfmt",
         "fmt:check": "oxfmt --check",
         "lint": "oxlint",
@@ -26,6 +29,7 @@
         "lightningcss": "^1.33.0",
         "minimist": "^1.2.8",
         "mwn": "^3.0.3",
+        "simple-git": "^4.3.0",
         "tsx": "^4.23.15",
         "typescript": "^7.0.2"
     },
@@ -39,7 +43,8 @@
         "@types/oojs-ui": "^0.50.0",
         "oxfmt": "^0.80.0",
         "oxlint": "^1.96.0",
-        "types-mediawiki": "^2.1.0"
+        "types-mediawiki": "^2.1.0",
+        "vitest": "^5.1.2"
     },
     "packageManager": "pnpm@11.1.2"
 }

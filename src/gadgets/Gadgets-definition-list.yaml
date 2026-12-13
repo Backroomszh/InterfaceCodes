@@ -3,7 +3,6 @@
       - Navigation_popups
       - blueUsers
       - syntaxhighlight-copy
-      - externalsearch-bar
       - whoisactive
       - checkSignature
       - topButton
@@ -36,7 +35,6 @@
 - section: Site
   gadgets:
       - site-template
-      #      - CollapsibleCitizen
       - page-top-banner
       - RedlinkDirect
       - StaffComment

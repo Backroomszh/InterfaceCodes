@@ -1,9 +1,10 @@
 import { rm, mkdir, writeFile, readFile } from 'node:fs/promises';
-import { resolve, relative, dirname, basename } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { transformFile } from '@swc/core';
 import FastGlob from 'fast-glob';
 import { transform } from 'lightningcss';
 import { generateDefinition } from './definition';
+import { planBuild } from './plan';
 
 const SRC_DIR = resolve('src');
 const DIST_DIR = resolve('dist');
@@ -16,12 +17,7 @@ const banner = `/**
 
 type FileProcessor = (file: string) => Promise<Uint8Array | string>;
 
-const transpileJs: FileProcessor = async file => {
-    const { code } = await transformFile(file);
-    return code;
-};
-
-const transpileTs: FileProcessor = async file => {
+const transpileScript: FileProcessor = async file => {
     const { code } = await transformFile(file);
     return code;
 };
@@ -48,50 +44,27 @@ const wrapCode = (code: Uint8Array | string): Uint8Array => {
     return new Uint8Array([...prefix, ...body, ...suffix]);
 };
 
-const processFiles = async (
-    pattern: string,
-    subDir: string,
-    processor: FileProcessor,
-    filter?: (file: string) => boolean,
-    outExt?: string,
-) => {
-    const files = await FastGlob(pattern, { cwd: SRC_DIR, absolute: true });
-
-    await Promise.all(
-        files
-            .filter(file => !filter || filter(file))
-            .map(async file => {
-                const relPath = relative(resolve(SRC_DIR, subDir), file);
-                let outFile = resolve(DIST_DIR, subDir, relPath);
-                if (outExt) {
-                    outFile = outFile.replace(/\.[^.]+$/, outExt);
-                }
-                const code = wrapCode(await processor(file));
-                await mkdir(dirname(outFile), { recursive: true });
-                await writeFile(outFile, code);
-            }),
-    );
-};
-
-const isGadgetEntryFile = (file: string) => {
-    const name = basename(file);
-    return /^Gadget-.*\.(js|ts|css)$/.test(name);
-};
-
 const build = async () => {
+    const plan = planBuild(
+        await FastGlob(['gadgets/*/Gadget-*.{js,ts,css}', 'global/*.{js,ts,css}'], {
+            cwd: SRC_DIR,
+        }),
+    );
+    const definition = await generateDefinition(new Set(plan.map(({ output }) => output)));
+
+    // Validate the complete plan before removing or writing any build output.
     await rm(DIST_DIR, { recursive: true, force: true });
     await mkdir(resolve(DIST_DIR, 'gadgets'), { recursive: true });
-
-    await writeFile(`${DIST_DIR}/gadgets/Gadgets-definition`, await generateDefinition());
-
-    await Promise.all([
-        processFiles('gadgets/*/*.js', 'gadgets', transpileJs, isGadgetEntryFile),
-        processFiles('gadgets/*/*.ts', 'gadgets', transpileTs, isGadgetEntryFile, '.js'),
-        processFiles('gadgets/*/*.css', 'gadgets', transpileCss, isGadgetEntryFile),
-        processFiles('global/*.js', 'global', transpileJs),
-        processFiles('global/*.ts', 'global', transpileTs, undefined, '.js'),
-        processFiles('global/*.css', 'global', transpileCss),
-    ]);
+    await writeFile(resolve(DIST_DIR, 'gadgets/Gadgets-definition'), definition);
+    await Promise.all(
+        plan.map(async ({ source, output }) => {
+            const outFile = resolve(DIST_DIR, output);
+            const process = source.endsWith('.css') ? transpileCss : transpileScript;
+            const code = wrapCode(await process(resolve(SRC_DIR, source)));
+            await mkdir(dirname(outFile), { recursive: true });
+            await writeFile(outFile, code);
+        }),
+    );
 };
 
 export { build };

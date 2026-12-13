@@ -24,6 +24,7 @@ const run = async () => {
         process.exit();
     } catch (error) {
         console.error(`运行时发生错误： ${error}`);
+        process.exitCode = 1;
     }
 };
 

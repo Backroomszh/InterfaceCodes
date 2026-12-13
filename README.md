@@ -27,6 +27,7 @@ pnpm install
 │   │   ├── Gadgets-definition-list.yaml   # 小工具分组与排序
 │   │   └── <gadget-name>/   # 每个小工具一个独立文件夹
 │   └── global/              # 全局脚本/样式
+├── tests/                   # 构建、CI 和部署测试
 ├── dist/                    # 构建产物（自动生成，勿手动修改）
 └── .github/workflows/       # CI/CD 流水线
 ```
@@ -100,9 +101,15 @@ pnpm install
 
 ## 构建与部署
 
-CI/CD 通过 GitHub Actions 自动执行：向 `main` 分支推送时触发 `pnpm run deploy`，凭据通过仓库 Secrets 注入。
+向 `main` 推送后，部署工作流依次格式化、检查、测试和构建。若格式化修改了文件，机器人只会在 `main` 仍是本次验证的基线时提交；如果期间有新推送，本次会跳过发布，由后续运行重新验证。线上部署使用同一次运行已经验证的构建产物。部署凭据只在最后一步注入。
 
-推送后还会触发 Auto Fix 工作流：先运行 `oxlint --fix` 与 `oxfmt`，有改动时通过 Octokit 提交回 `main`，随后触发 CI 工作流执行 lint 与格式检查。PR 同样会触发 CI；依赖更新由 Dependabot 每周提交 PR。
+PR 会运行 lint、格式检查、类型检查、测试和构建，不会部署。构建会拒绝同名产物、缺失的启用项或文件引用，TS 源码仍在定义里引用生成的 `.js`。
+
+### 移除小工具
+
+删除小工具目录（或单独移除其中的 JS/CSS）时，同时移除对应的定义引用。部署先更新构建产物及 `MediaWiki:Gadgets-definition`，再删除上次部署清单（`MediaWiki:Deployment.json`）中已记录、这次不再构建的 `MediaWiki:Gadget-*.js` / `*.css` 页面。若只停用小工具但仍保留源码，不会删除页面。
+
+删除前会核对在线定义及页面内容。页面被手工改过、或者删除失败时，部署会报错并保留上次清单；确认后可重新部署。未记录在清单中的历史遗留页面和全站 JS/CSS 不会被自动删除。部署账号需要具备删除这些页面的权限。
 
 ## 辅助命令
 
@@ -111,4 +118,6 @@ pnpm run lint          # oxlint 检查
 pnpm run lint:fix      # oxlint 自动修复
 pnpm run fmt           # 格式化代码（oxfmt）
 pnpm run fmt:check     # 检查格式
+pnpm test              # 运行全部 Vitest 测试（不连接 Wiki）
+pnpm run test:deploy   # 只运行部署同步测试
 ```
