@@ -1,27 +1,27 @@
 interface FormatPublisher {
-    readRemoteHead: () => string;
-    commit: () => string;
+    readRemoteHead: () => Promise<string>;
+    commit: () => Promise<string>;
     push: (commit: string) => void;
 }
 
 // Never transplant formatted blobs onto a newer commit. The caller must use a non-force push.
-const prepareDeployment = (
+const prepareDeployment = async (
     base: string,
     hasFormattingChanges: boolean,
     publisher: FormatPublisher,
-): string | null => {
-    if (publisher.readRemoteHead() !== base) {
+): Promise<string | null> => {
+    if ((await publisher.readRemoteHead()) !== base) {
         return null;
     }
     if (!hasFormattingChanges) {
         return base;
     }
 
-    const commit = publisher.commit();
+    const commit = await publisher.commit();
     try {
         publisher.push(commit);
     } catch (error) {
-        const remote = publisher.readRemoteHead();
+        const remote = await publisher.readRemoteHead();
         if (remote === commit) {
             return commit; // The push succeeded even though the connection reported an error.
         }

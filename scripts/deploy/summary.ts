@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { simpleGit } from 'simple-git';
 
 interface GitInfo {
     subject: string;
@@ -6,24 +6,20 @@ interface GitInfo {
     coAuthors: Array<string>;
 }
 
-const getGitInfo = (sourcePaths: Array<string>): GitInfo => {
+const getGitInfo = async (sourcePaths: Array<string>): Promise<GitInfo> => {
     if (sourcePaths.length === 0) {
         throw new Error('No source paths were provided for Git metadata');
     }
 
     let output: string;
     try {
-        output = execFileSync(
-            'git',
-            [
-                'log',
-                '-1',
-                '--format=%s%x00%aN%x00%(trailers:key=Co-authored-by,valueonly)',
-                '--',
-                ...sourcePaths,
-            ],
-            { encoding: 'utf8' },
-        );
+        output = await simpleGit().raw([
+            'log',
+            '-1',
+            '--format=%s%x00%aN%x00%(trailers:key=Co-authored-by,valueonly)',
+            '--',
+            ...sourcePaths,
+        ]);
     } catch (error) {
         throw new Error(`Failed to read Git metadata for ${sourcePaths.join(', ')}`, {
             cause: error,

@@ -30,7 +30,7 @@ const deploy = async () => {
     const changed = await syncDeployment(previous, await contentHash(), {
         read: readContent,
         async save(title, content, sourcePaths) {
-            const summary = formatSummary(getGitInfo(sourcePaths));
+            const summary = formatSummary(await getGitInfo(sourcePaths));
             await bot.save(title, content, summary, { bot: true, tags: 'Bot' });
         },
         async remove(title) {
@@ -41,7 +41,7 @@ const deploy = async () => {
         },
         async saveManifest(manifest, sourcePaths) {
             const summary = sourcePaths.length
-                ? formatSummary(getGitInfo(sourcePaths))
+                ? formatSummary(await getGitInfo(sourcePaths))
                 : 'Git deployment metadata update';
             await bot.save(manifestTitle, JSON.stringify(manifest), summary, {
                 bot: true,
