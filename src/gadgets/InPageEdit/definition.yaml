@@ -30,3 +30,4 @@ enable: true
 
 files:
     - Gadget-InPageEdit.js
+    - Gadget-InPageEdit.css

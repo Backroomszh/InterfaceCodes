@@ -3,24 +3,24 @@
     'use strict';
 
     function init() {
-        var sandboxLi = document.getElementById('pt-sandbox');
+        const sandboxLi = document.getElementById('pt-sandbox');
         if (!sandboxLi) {
             return;
         }
 
         // 1) 把“沙盒”文字改成“沙盒（旧版）”
-        var label = sandboxLi.querySelector('a > span:not(.citizen-ui-icon)');
+        const label = sandboxLi.querySelector('a > span:not(.citizen-ui-icon)');
         if (label) {
             label.textContent = '沙盒（旧版）';
         }
 
-        var sandboxA = sandboxLi.querySelector('a');
+        const sandboxA = sandboxLi.querySelector('a');
         if (sandboxA) {
             sandboxA.title = '沙盒（旧版）';
         }
 
         // 2) 在沙盒之前插入“我的草稿（新版沙盒）”
-        var draftLi = document.createElement('li');
+        const draftLi = document.createElement('li');
         draftLi.id = 'pt-mydrafts';
         draftLi.className = 'mw-list-item';
         draftLi.innerHTML =
@@ -49,44 +49,31 @@
     // ── 也删掉了 wgIsProbablyEditable 守卫，避免 history/diff 等页面被提前拦截 ──
 
     // 避免在 The_Backrooms_Wiki: 命名空间运行
-    var nsIds = mw.config.get('wgNamespaceIds') || {};
-    var excludedNsIds = [4];
-    var aliasId = nsIds['the_backrooms_wiki'];
-    if (aliasId !== undefined && excludedNsIds.indexOf(aliasId) === -1) {
-        excludedNsIds.push(aliasId);
-    }
-    if (excludedNsIds.indexOf(mw.config.get('wgNamespaceNumber')) !== -1) {
+    const {
+        wgNamespaceIds,
+        wgNamespaceNumber,
+        wgPageName: pageName,
+    } = mw.config.get(['wgNamespaceIds', 'wgNamespaceNumber', 'wgPageName']);
+    const projectAlias = wgNamespaceIds?.the_backrooms_wiki;
+    if (
+        wgNamespaceNumber === 4 ||
+        (projectAlias !== undefined && wgNamespaceNumber === projectAlias)
+    ) {
         return;
     }
 
-    var pageName = mw.config.get('wgPageName');
-
     // 跳过带文件后缀的页面（.js / .lua / .css / .json / .txt 等）
-    var FILE_EXT =
+    const FILE_EXT =
         /\.(?:js|mjs|cjs|lua|css|less|scss|sass|json|txt|md|markdown|xml|html?|svg|png|jpe?g|gif|webp|ico|bmp|pdf|zip|tar|gz|7z|rar|woff2?|ttf|otf|eot|map)$/i;
     if (FILE_EXT.test(pageName)) {
         return;
     }
 
-    var wdEditUrl = mw.util.getUrl(pageName, {
-        action: 'edit',
-        editor: 'wd',
-    });
-
-    var novelEditUrl = mw.util.getUrl(pageName, {
-        action: 'edit',
-        editor: 'novel',
-    });
-
-    var formEditUrl = mw.util.getUrl(pageName, {
-        action: 'edit',
-        editor: 'form',
-    });
-
-    var tries = 0;
+    const getEditorUrl = editor => mw.util.getUrl(pageName, { action: 'edit', editor });
+    let tries = 0;
 
     function attempt() {
-        var pCactions = document.getElementById('p-cactions');
+        const pCactions = document.getElementById('p-cactions');
         if (!pCactions || !pCactions.parentNode) {
             if (tries++ < 50) {
                 setTimeout(attempt, 100);
@@ -97,7 +84,7 @@
             return;
         }
 
-        var nav = document.createElement('nav');
+        const nav = document.createElement('nav');
         nav.id = 'p-wd-edit';
         nav.className = 'citizen-menu mw-portlet mw-portlet-wd-edit';
         nav.setAttribute('aria-label', '更多编辑方式');
@@ -107,7 +94,7 @@
             '<ul class="citizen-menu__content-list">' +
             '<li id="ca-edit-wd" class="mw-list-item">' +
             '<a href="' +
-            wdEditUrl +
+            getEditorUrl('wd') +
             '" rel="nofollow" ' +
             'title="使用 Wikidot 语法编辑本页">' +
             '<span style="display:inline-flex;align-items:center;gap:6px;">' +
@@ -126,7 +113,7 @@
             '</li>' +
             '<li id="ca-edit-novel" class="mw-list-item">' +
             '<a href="' +
-            novelEditUrl +
+            getEditorUrl('novel') +
             '" rel="nofollow" ' +
             'title="使用纯写作模式编辑本页">' +
             '<span style="display:inline-flex;align-items:center;gap:6px;">' +
@@ -149,7 +136,7 @@
             '</li>' +
             '<li id="ca-edit-form" class="mw-list-item">' +
             '<a href="' +
-            formEditUrl +
+            getEditorUrl('form') +
             '" rel="nofollow" ' +
             'title="使用填表模式编辑本页">' +
             '<span style="display:inline-flex;align-items:center;gap:6px;">' +

@@ -31,3 +31,4 @@ enable: false
 
 files:
     - Gadget-quickReport.js
+    - Gadget-quickReport.css
