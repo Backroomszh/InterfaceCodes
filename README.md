@@ -104,6 +104,12 @@ CI/CD 通过 GitHub Actions 自动执行：向 `main` 分支推送时触发 `pnp
 
 推送后还会触发 Auto Fix 工作流：先运行 `oxlint --fix` 与 `oxfmt`，有改动时通过 Octokit 提交回 `main`，随后触发 CI 工作流执行 lint 与格式检查。PR 同样会触发 CI；依赖更新由 Dependabot 每周提交 PR。
 
+### 移除小工具
+
+删除小工具目录（或单独移除其中的 JS/CSS）时，同时移除对应的定义引用。部署先更新构建产物及 `MediaWiki:Gadgets-definition`，再删除上次部署清单（`MediaWiki:Deployment.json`）中已记录、这次不再构建的 `MediaWiki:Gadget-*.js` / `*.css` 页面。若只停用小工具但仍保留源码，不会删除页面。
+
+删除前会核对在线定义及页面内容。页面被手工改过、或者删除失败时，部署会报错并保留上次清单；确认后可重新部署。未记录在清单中的历史遗留页面和全站 JS/CSS 不会被自动删除。部署账号需要具备删除这些页面的权限。
+
 ## 辅助命令
 
 ```bash

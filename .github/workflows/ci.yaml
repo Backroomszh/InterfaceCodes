@@ -29,6 +29,8 @@ jobs:
               run: pnpm install --frozen-lockfile
             - name: Run oxlint
               run: pnpm run lint
+            - name: Test deployment synchronization
+              run: pnpm run test:deploy
 
     fmt:
         name: Format

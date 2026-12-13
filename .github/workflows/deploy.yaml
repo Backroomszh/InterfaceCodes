@@ -6,17 +6,23 @@ on:
             - main
     workflow_dispatch:
 
+concurrency:
+    group: wiki-deployment
+    cancel-in-progress: false
+
 env:
     USERAGENT: ${{ secrets.USERAGENT }}
     PASSWORD: ${{ secrets.PASSWORD }}
 
 jobs:
     deploy:
+        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
               uses: actions/checkout@v7
               with:
+                  ref: main
                   fetch-depth: 0
             - uses: pnpm/action-setup@v6
             - name: Set Node Version

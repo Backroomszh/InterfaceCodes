@@ -33,14 +33,22 @@ const sourcePathFor = (file: string): Array<string> => {
     return [`src/${sourceRel}`];
 };
 
+const hashContent = (content: string): string => sha256(content.trim()).toString();
+
 const contentHash = async (): Promise<contentHashObj> => {
     const paths = await FastGlob.async('dist/**', { onlyFiles: true });
 
+    const titles: Set<string> = new Set();
     const entries = await Promise.all(
         paths.map(async file => {
             const content = (await readFile(file, 'utf-8')).trim(),
                 fullName = `MediaWiki:${basename(file)}`,
-                hash = sha256(content).toString();
+                hash = hashContent(content);
+            const normalized = fullName.replace(/[_ ]+/g, ' ');
+            if (titles.has(normalized)) {
+                throw new Error(`Multiple build artifacts for ${fullName}`);
+            }
+            titles.add(normalized);
             return {
                 [fullName]: {
                     content,
@@ -78,4 +86,4 @@ const needDeploy = (
     }, {});
 };
 
-export { contentHash, needDeploy };
+export { contentHash, hashContent, needDeploy };
