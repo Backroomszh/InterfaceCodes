@@ -117,4 +117,5 @@ pnpm run lint          # oxlint 检查
 pnpm run lint:fix      # oxlint 自动修复
 pnpm run fmt           # 格式化代码（oxfmt）
 pnpm run fmt:check     # 检查格式
+pnpm run test:deploy   # 使用 Vitest 运行部署同步测试（不连接 Wiki）
 ```

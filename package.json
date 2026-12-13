@@ -12,7 +12,7 @@
     "scripts": {
         "build": "tsx scripts/run.ts --mode=build",
         "deploy": "pnpm run build && tsx scripts/run.ts --mode=deploy",
-        "test:deploy": "node --import tsx --test scripts/deploy/sync.test.ts",
+        "test:deploy": "vitest run scripts/deploy/sync.test.ts",
         "fmt": "oxfmt",
         "fmt:check": "oxfmt --check",
         "lint": "oxlint",
@@ -40,7 +40,8 @@
         "@types/oojs-ui": "^0.50.0",
         "oxfmt": "^0.80.0",
         "oxlint": "^1.96.0",
-        "types-mediawiki": "^2.1.0"
+        "types-mediawiki": "^2.1.0",
+        "vitest": "^5.1.2"
     },
     "packageManager": "pnpm@11.1.2"
 }
