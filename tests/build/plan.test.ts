@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { GadgetSetting } from '@/types/gadgets';
-import { validateDefinitionList } from './definition';
-import { planBuild } from './plan';
+import { validateDefinitionList } from '../../scripts/build/definition';
+import { planBuild } from '../../scripts/build/plan';
 
 const gadget = (name: string, enable = true): GadgetSetting => ({
     name,

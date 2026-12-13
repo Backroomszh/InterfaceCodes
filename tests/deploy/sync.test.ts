@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { parseManifest, syncDeployment } from './sync';
-import { hashContent } from './utils';
+import { parseManifest, syncDeployment } from '../../scripts/deploy/sync';
+import { hashContent } from '../../scripts/deploy/utils';
 
 const definition = 'MediaWiki:Gadgets-definition';
 const dropped = 'MediaWiki:Gadget-Old.js';

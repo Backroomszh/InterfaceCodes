@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { prepareDeployment } from './publish';
+import { prepareDeployment } from '../../scripts/ci/publish';
 
 const setup = () => ({
     readRemoteHead: vi.fn(() => 'base'),

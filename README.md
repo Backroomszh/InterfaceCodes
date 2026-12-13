@@ -27,6 +27,7 @@ pnpm install
 │   │   ├── Gadgets-definition-list.yaml   # 小工具分组与排序
 │   │   └── <gadget-name>/   # 每个小工具一个独立文件夹
 │   └── global/              # 全局脚本/样式
+├── tests/                   # 构建、CI 和部署测试
 ├── dist/                    # 构建产物（自动生成，勿手动修改）
 └── .github/workflows/       # CI/CD 流水线
 ```
