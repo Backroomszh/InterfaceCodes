@@ -5,6 +5,7 @@
 (window.__IPE_MODULES__ ??= []).push({
     name: 'backroomszh-site-defaults',
     apply({ preferences }) {
+        preferences.lock('loader', { analytics: false });
         preferences.setDefaults('market', {
             registryMirror:
                 'https://cdn.jsdelivr.net/gh/inpageedit/plugin-registry@dist/registry.v2.json',
