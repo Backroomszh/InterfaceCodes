@@ -10,13 +10,18 @@
             return;
         }
 
-        var headings = document.querySelectorAll('.citizen-menu__heading');
+        var sidebar = document.querySelector('.citizen-sidebar');
+        if (!sidebar) {
+            return;
+        }
+
+        var headings = sidebar.querySelectorAll('.citizen-menu__heading');
         if (!headings.length) {
             return;
         } // 还没渲染，等下一次变化
 
         initialized = true;
-        var menus = document.querySelectorAll('.citizen-menu');
+        var menus = sidebar.querySelectorAll('.citizen-menu');
 
         // 1. 默认折叠：跳过指定索引
         menus.forEach(function (menu, i) {
@@ -77,7 +82,7 @@
         if (
             firstMenu &&
             firstMenu.parentElement &&
-            !document.getElementById('citizen-collapsible-hint')
+            !sidebar.querySelector('#citizen-collapsible-hint')
         ) {
             var hint = document.createElement('div');
             hint.id = 'citizen-collapsible-hint';
