@@ -5,33 +5,43 @@
  * Source: https://www.mediawiki.org/wiki/MediaWiki:Gadget-site-tpl-copy.js
  */
 
-var hasFeature = navigator.clipboard && 'writeText' in navigator.clipboard;
-if (hasFeature) {
-    // Add type=button to avoid form submission in preview ([[Special:Permalink/6335352]])
-    var $btn = $('<button>')
+(() => {
+    if (typeof navigator.clipboard?.writeText !== 'function') {
+        return;
+    }
+
+    const copyLabel = 'Copy';
+    const resetTimers = new WeakMap();
+    // Avoid submitting the edit form if this button is used in a preview.
+    const $button = $('<button>')
         .attr('type', 'button')
-        .text('Copy')
-        .on('click', function () {
-            var btn = this;
-            var wrapper = btn.closest('.tpl-copy');
-            var preNode = wrapper && wrapper.querySelector('pre');
-            var content = preNode && preNode.textContent.trim();
+        .text(copyLabel)
+        .on('click', async function () {
+            const pre = this.closest('.tpl-copy')?.querySelector('pre');
+            if (!pre) {
+                return;
+            }
             try {
-                navigator.clipboard.writeText(content);
+                await navigator.clipboard.writeText(pre.textContent.trim());
             } catch {
                 return;
             }
-            var prevLabel = btn.textContent;
-            btn.textContent = 'Copied!';
-            setTimeout(function () {
-                btn.textContent = prevLabel;
-            }, 5000);
+
+            this.textContent = 'Copied!';
+            clearTimeout(resetTimers.get(this));
+            resetTimers.set(
+                this,
+                setTimeout(() => {
+                    this.textContent = copyLabel;
+                    resetTimers.delete(this);
+                }, 5000),
+            );
         });
 
-    mw.hook('wikipage.content').add(function ($content) {
+    mw.hook('wikipage.content').add($content => {
         $content
             .find('.tpl-copy:not(.tpl-copy--bound)')
-            .append($btn.clone(true))
+            .append($button.clone(true))
             .addClass('tpl-copy--bound');
     });
-}
+})();
